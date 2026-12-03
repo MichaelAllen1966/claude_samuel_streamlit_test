@@ -21,7 +21,9 @@ You may use, and publish the streamlit_data directory. This will be aggregated d
 
 ## Updating Git and GitHub
 
-You may add, commit, push and merge changes to Git and GitHub. Always check no individual patient data is added to Git or GitHub. 
+You may add, commit, push and merge changes to Git and GitHub. Always check no individual patient data is added to Git or GitHub.
+
+Never force-add files that .gitignore blocks (for example with `git add -f`). If a needed file is blocked, list it and ask the user to force-add it themselves. 
 
 ## Code comments
 

@@ -21,7 +21,8 @@ Outputs (streamlit_data/):
     descriptive_stats.csv   One row per subset x year x group, where:
         subset      "all" = all admissions; "arrive_4hrs" = known onset and
                     arrival within 4 hours of onset ("limit to 4 hours").
-        year        Each calendar year, plus all years (e.g. "2020 to 2025").
+        year        Each calendar year in YEARS (2023 to 2025), plus all of
+                    them combined ("2023 to 2025").
         group       "All England & Wales", "All England", "All Wales", or a
                     stroke team (see group_type).
         Times are medians in minutes; other statistics are means, with
@@ -51,6 +52,7 @@ STATS_FILE = OUTPUT_DIR / "descriptive_stats.csv"
 LOCATIONS_FILE = OUTPUT_DIR / "stroke_team_locations.csv"
 
 MIN_N = 10  # Suppress any statistic based on fewer patients than this
+YEARS = [2023, 2024, 2025]  # Recent years only, so the app reflects current practice
 SUPPRESSED = "suppressed"  # Marker for withheld values, before they are blanked
 # Group label and clinical thresholds
 NATIONAL = "All England & Wales"
@@ -310,6 +312,9 @@ def main():
     # Load patient-level data (local only) and the stroke team look-up
     df = pd.read_csv(INPUT_FILE, low_memory=False)
     patient_columns = list(df.columns)
+    # Keep recent years only, so statistics describe current practice
+    df = df[df["year"].isin(YEARS)]
+    assert len(df) > 0, f"No admissions in {YEARS}"
     teams = load_teams()
 
     # Every team in the patient data must have a location and country

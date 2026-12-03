@@ -1,5 +1,5 @@
 {
-  "description": "XGBoost model predicting thrombolysis from 8 patient characteristics and stroke team (one-hot). Trained on SSNAP 2020-2025: infarction, onset known, onset-to-scan <= 4 hours.",
+  "description": "XGBoost model predicting thrombolysis from 8 patient characteristics and stroke team (one-hot). Trained on SSNAP 2024-2025: infarction, onset known, onset-to-scan <= 4 hours.",
   "patient_features": [
     "prior_disability",
     "stroke_severity",
@@ -16,7 +16,6 @@
     "AID",
     "ANR",
     "BCU",
-    "CGY",
     "CID",
     "CIU",
     "CUK",
@@ -73,7 +72,6 @@
     "NBL",
     "NXQ",
     "OER",
-    "OIJ",
     "OJA",
     "OPB",
     "ORC",
@@ -101,7 +99,6 @@
     "SMQ",
     "STK",
     "TBP",
-    "THL",
     "UGD",
     "VDX",
     "VPH",
@@ -119,7 +116,6 @@
     "XYK",
     "XZQ",
     "YAR",
-    "YCD",
     "YEH",
     "YWT",
     "YZR",
@@ -142,7 +138,6 @@
     "team_AID",
     "team_ANR",
     "team_BCU",
-    "team_CGY",
     "team_CID",
     "team_CIU",
     "team_CUK",
@@ -199,7 +194,6 @@
     "team_NBL",
     "team_NXQ",
     "team_OER",
-    "team_OIJ",
     "team_OJA",
     "team_OPB",
     "team_ORC",
@@ -227,7 +221,6 @@
     "team_SMQ",
     "team_STK",
     "team_TBP",
-    "team_THL",
     "team_UGD",
     "team_VDX",
     "team_VPH",
@@ -245,7 +238,6 @@
     "team_XYK",
     "team_XZQ",
     "team_YAR",
-    "team_YCD",
     "team_YEH",
     "team_YWT",
     "team_YZR",
@@ -256,30 +248,30 @@
   ],
   "benchmark_teams": [
     "YEH",
-    "EUB",
-    "SHA",
-    "JIS",
-    "WVD",
     "RVC",
-    "EOM",
-    "AGD",
+    "JIS",
     "KML",
-    "YWT",
-    "GOE",
-    "SMQ",
-    "RZA",
-    "OPB",
-    "TBP",
-    "LNE",
-    "DMF",
-    "QXC",
+    "WVD",
+    "OVX",
     "JHD",
-    "XGW",
+    "CXO",
+    "EOM",
+    "VTG",
     "GMX",
-    "SLQ",
-    "FVX",
+    "KYG",
     "CIU",
-    "JXM"
+    "KSI",
+    "EUB",
+    "AGD",
+    "RZA",
+    "LNE",
+    "JTO",
+    "JXM",
+    "ZVD",
+    "OPB",
+    "XYK",
+    "KGH",
+    "FQE"
   ],
   "prototypes": {
     "Ideal": {
@@ -454,12 +446,13 @@
     }
   },
   "decision_threshold": 0.5,
-  "cohort_admissions": 118541,
+  "cohort_admissions": 41410,
   "cohort_years": [
-    2020,
+    2024,
     2025
   ],
-  "n_trees": 779,
+  "n_trees": 433,
+  "settings_used": "starting",
   "hyperparameters": {
     "max_depth": 6.0,
     "learning_rate": 0.05,
@@ -469,37 +462,37 @@
     "reg_lambda": 1.0,
     "gamma": 0.0
   },
-  "optuna_best_hyperparameters_not_used": {
-    "max_depth": 7.0,
-    "learning_rate": 0.032820468282989505,
-    "min_child_weight": 10.04118515073795,
-    "subsample": 0.9549477133335501,
-    "colsample_bytree": 0.5605845558823618,
-    "reg_lambda": 0.011605836995847359,
-    "gamma": 1.129038290834583
+  "optuna_best_hyperparameters": {
+    "max_depth": 6.0,
+    "learning_rate": 0.03786652981326388,
+    "min_child_weight": 10.785200060149435,
+    "subsample": 0.8992563056973074,
+    "colsample_bytree": 0.8408449040856207,
+    "reg_lambda": 0.688282007418332,
+    "gamma": 0.18834259962869696
   },
   "tuning": {
     "n_trials": 75.0,
-    "starting_validation_loss": 0.451050045165799,
-    "best_validation_loss": 0.4502679762659539,
-    "best_trial": 48.0
+    "starting_validation_loss": 0.4631483733709798,
+    "best_validation_loss": 0.46220513697393073,
+    "best_trial": 69.0
   },
   "cross_validated_performance": {
-    "auc": 0.8647033788944154,
+    "auc": 0.8588330047159625,
     "auc_ci": [
-      0.8628872139629818,
-      0.8668362313294414
+      0.8549632678871805,
+      0.8620272498398299
     ],
-    "brier": 0.14704325554812178,
-    "calibration_slope": 1.0051102900480273,
-    "calibration_intercept": 0.0011930905124121357,
-    "accuracy_at_50pct": 0.788199863338423,
-    "team_r": 0.9853551752424554,
-    "team_r2": 0.96392002257402,
-    "team_mae_pct_points": 0.8870551577151894,
+    "brier": 0.15117448570003786,
+    "calibration_slope": 1.0076250260373123,
+    "calibration_intercept": 0.004894696435786163,
+    "accuracy_at_50pct": 0.7815503501569669,
+    "team_r": 0.9856374893761872,
+    "team_r2": 0.9566413955011122,
+    "team_mae_pct_points": 1.400881362881252,
     "team_mae_ci": [
-      0.6673031271325316,
-      1.2000902225053345
+      1.1983524284552143,
+      1.650225168867922
     ]
   }
 }
