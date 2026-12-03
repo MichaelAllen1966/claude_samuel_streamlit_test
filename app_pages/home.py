@@ -20,7 +20,9 @@ PAGES = [
      "patient, using a machine learning model of 2024 to 2025 decisions, with the "
      "patient's predicted outcome with and without thrombolysis.", True),
     ("app_pages/treatment_outcomes.py", "Outcomes after treatment", ":material/healing:",
-     "See likely outcomes for a patient after thrombolysis and/or thrombectomy.", False),
+     "See a patient's likely discharge outcome with no treatment, thrombolysis, "
+     "thrombectomy, or both, and how it changes with time to treatment, using a "
+     "machine learning model of 2024 to 2025 admissions.", True),
     ("app_pages/pathway_improvements.py", "Pathway improvements", ":material/timeline:",
      "Explore how faster and more consistent stroke pathways could change "
      "thrombolysis use and outcomes.", False),
