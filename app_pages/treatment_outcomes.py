@@ -113,6 +113,17 @@ if st.session_state.get("to_prototype") not in PROTOTYPES or "to_ivt_band" not i
     set_patient("Ideal")
 
 with st.sidebar:
+    # Treatment times first: they are what users change most. NIHSS is read from
+    # session state because its slider comes later in the sidebar.
+    st.header("Treatment times")
+    st.caption("Minutes after stroke onset, in 30-minute bands.")
+    st.select_slider("Thrombolysis", IVT_BANDS, key="to_ivt_band", format_func=band_label)
+    mt_possible = st.session_state["to_stroke_severity"] >= MIN_NIHSS_MT
+    st.select_slider("Thrombectomy", MT_BANDS, key="to_mt_band", format_func=band_label,
+                     disabled=not mt_possible)
+    if not mt_possible:
+        st.caption(f"Thrombectomy is not offered for NIHSS of {MIN_NIHSS_MT - 1} or less.")
+
     st.header("Patient details")
     st.selectbox("Start from a patient prototype", list(PROTOTYPES), key="to_prototype",
                  on_change=load_prototype,
@@ -129,14 +140,6 @@ with st.sidebar:
     st.toggle("Atrial fibrillation", key="to_atrial_fibrillation")
     st.toggle("Taking anticoagulants for atrial fibrillation", key="to_afib_anticoagulant")
 
-    st.header("Treatment times")
-    st.caption("Minutes after stroke onset, in 30-minute bands.")
-    st.select_slider("Thrombolysis", IVT_BANDS, key="to_ivt_band", format_func=band_label)
-    mt_possible = st.session_state["to_stroke_severity"] >= MIN_NIHSS_MT
-    st.select_slider("Thrombectomy", MT_BANDS, key="to_mt_band", format_func=band_label,
-                     disabled=not mt_possible)
-    if not mt_possible:
-        st.caption(f"Thrombectomy is not offered for NIHSS of {MIN_NIHSS_MT - 1} or less.")
 
 ivt_band = st.session_state["to_ivt_band"]
 mt_band = st.session_state["to_mt_band"] if mt_possible else None
