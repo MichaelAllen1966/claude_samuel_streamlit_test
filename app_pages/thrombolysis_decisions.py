@@ -20,6 +20,8 @@ import pandas as pd
 import streamlit as st
 import xgboost as xgb
 
+from app_utils.prototypes import DEFAULT_PROTOTYPE, display_name, rename_prototypes
+
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "thrombolysis"
 
 # Colours (colour-blind-safe): highlighted team, benchmark team, other team
@@ -58,7 +60,8 @@ def load_models():
 def load_prototype_probabilities():
     """Each team's predicted probability of thrombolysis for each prototype
     (precomputed in notebook 01, so the chart does not refit anything)."""
-    return pd.read_csv(DATA_DIR / "prototype_probabilities.csv", index_col="stroke_team")
+    return (pd.read_csv(DATA_DIR / "prototype_probabilities.csv", index_col="stroke_team")
+            .rename(columns=display_name))   # App names for prototypes
 
 
 def team_probabilities(model, info, patient):
@@ -122,7 +125,7 @@ def toggle_team_from_chart(chart_key):
 
 thrombolysis_model, t_info, outcome_model, o_info = load_models()
 prototype_probs = load_prototype_probabilities()
-PROTOTYPES = t_info["prototypes"]
+PROTOTYPES = rename_prototypes(t_info["prototypes"])
 TEAMS = t_info["teams"]
 BENCHMARK = set(t_info["benchmark_teams"])
 THRESHOLD = t_info["decision_threshold"]
@@ -142,10 +145,10 @@ def load_prototype():
     set_patient(st.session_state["td_prototype"])
 
 
-# First visit: start from the ideal patient, with no teams highlighted
-if "td_prototype" not in st.session_state:
-    st.session_state["td_prototype"] = "Ideal"
-    set_patient("Ideal")
+# First visit: start from the highly thrombolysable patient, with no teams highlighted
+if st.session_state.get("td_prototype") not in PROTOTYPES:   # Also catches renamed prototypes
+    st.session_state["td_prototype"] = DEFAULT_PROTOTYPE
+    set_patient(DEFAULT_PROTOTYPE)
 st.session_state.setdefault("td_highlight", [])
 # Drop highlighted teams that are not in the current model (e.g. after retraining),
 # otherwise the team selector would fail

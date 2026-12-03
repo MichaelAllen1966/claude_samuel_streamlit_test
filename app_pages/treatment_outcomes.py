@@ -22,6 +22,7 @@ import xgboost as xgb
 from app_utils.treatment_outcome_model import (
     LAST_THROMBECTOMY_BAND, LAST_THROMBOLYSIS_BAND, align_times, band_label, band_start,
     predict_banded)
+from app_utils.prototypes import DEFAULT_PROTOTYPE, rename_prototypes
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "treatment_outcomes"
 
@@ -61,7 +62,8 @@ booster, info = load_model()
 OUTCOMES = info["outcomes"]
 # Prototypes that differ only in arrival time are not offered: arrival and scan
 # times here follow from the treatment times set in the sidebar
-PROTOTYPES = {name: p for name, p in info["prototypes"].items() if "Late arrival" not in name}
+PROTOTYPES = {name: p for name, p in rename_prototypes(info["prototypes"]).items()
+              if "Late arrival" not in name}
 SCAN_TO_IVT = info["assumed_minutes"]["scan_to_thrombolysis"]
 SCAN_TO_MT = info["assumed_minutes"]["scan_to_thrombectomy"]
 MIN_NIHSS_MT = info["rules"]["min_nihss_for_thrombectomy"]
@@ -93,11 +95,12 @@ def load_prototype():
     set_patient(st.session_state["to_prototype"])
 
 
-# First visit (or a prototype no longer offered): start from the ideal patient.
+# First visit (or a prototype no longer offered): start from the highly
+# thrombolysable patient.
 # Keys start with "to_" so they do not clash with the Thrombolysis decisions page.
 if st.session_state.get("to_prototype") not in PROTOTYPES or "to_ivt_band" not in st.session_state:
-    st.session_state["to_prototype"] = "Ideal"
-    set_patient("Ideal")
+    st.session_state["to_prototype"] = DEFAULT_PROTOTYPE
+    set_patient(DEFAULT_PROTOTYPE)
 
 with st.sidebar:
     # Treatment times first: they are what users change most. NIHSS is read from
