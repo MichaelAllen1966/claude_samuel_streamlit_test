@@ -1,5 +1,5 @@
 {
-  "description": "XGBoost multi-class model predicting discharge outcome: independent (mRS 0-2), dependent (mRS 3-5), dead (mRS 6), from patient characteristics, ethnicity, and thrombolysis and thrombectomy with their timing. Trained on SSNAP 2024-2025 ischaemic stroke admissions with discharge mRS recorded. Associations only: treatment was not randomised.",
+  "description": "XGBoost multi-class model predicting discharge outcome: independent (mRS 0-2), dependent (mRS 3-5), dead (mRS 6), from patient characteristics, ethnicity, and thrombolysis and thrombectomy with their timing. Trained on SSNAP 2020-2025 ischaemic stroke admissions with discharge mRS recorded. Associations only: treatment was not randomised.",
   "patient_features": [
     "prior_disability",
     "stroke_severity",
@@ -55,7 +55,7 @@
   },
   "assumed_minutes": {
     "scan_to_thrombolysis": 15,
-    "scan_to_thrombectomy": 175
+    "scan_to_thrombectomy": 165
   },
   "prototypes": {
     "Ideal": {
@@ -263,32 +263,32 @@
       "ethnicity": "White"
     }
   },
-  "cohort_admissions": 131732,
+  "cohort_admissions": 384365,
   "cohort_years": [
-    2024,
+    2020,
     2025
   ],
-  "n_rounds": 755,
+  "n_rounds": 1590,
   "hyperparameters": {
     "max_depth": 3.0,
-    "learning_rate": 0.07488707153180027,
-    "min_child_weight": 60.32321258285746,
-    "subsample": 0.6853220490493569,
-    "colsample_bytree": 0.8790546299226915,
-    "reg_lambda": 0.013094456803561633,
-    "gamma": 1.685013770245007
+    "learning_rate": 0.024093194038956017,
+    "min_child_weight": 49.84322252708137,
+    "subsample": 0.6256453879659819,
+    "colsample_bytree": 0.7902052972169424,
+    "reg_lambda": 4.223483523769084,
+    "gamma": 0.7762717537248847
   },
   "tuning": {
     "n_trials": 75.0,
-    "starting_validation_loss": 0.659508222446621,
-    "best_validation_loss": 0.658407124524539,
-    "best_trial": 62.0
+    "starting_validation_loss": 0.653696616054329,
+    "best_validation_loss": 0.6532888434906899,
+    "best_trial": 69.0
   },
   "cross_validated_performance": {
-    "log_loss": 0.6562901716494661,
-    "log_loss_baseline": 0.9039387876512464,
-    "auc_0": 0.8433669623673123,
-    "auc_1": 0.775894072402578,
-    "auc_2": 0.8711605992961438
+    "log_loss": 0.6541831855462212,
+    "log_loss_baseline": 0.9094638162201099,
+    "auc_0": 0.8482312430186112,
+    "auc_1": 0.7787512132031218,
+    "auc_2": 0.874150366152157
   }
 }
