@@ -34,6 +34,30 @@ def band_label(start):
     return f"{start}–{start + BAND_MINUTES} min"
 
 
+def align_times(patient, ivt_time, mt_time, assumed):
+    """Copy of a patient with arrival and scan times consistent with treatment.
+
+    The model learned that, for treated patients, onset-to-arrival and
+    onset-to-treatment times go together. Holding arrival fixed while moving the
+    treatment time would give combinations never seen in training (for example
+    thrombolysis before the scan). So the scan is placed the assumed number of
+    minutes before thrombolysis (or before thrombectomy, if thrombectomy only),
+    arrival-to-scan time is kept (shortened if needed), and onset-to-arrival is
+    the rest. Untreated patients are unchanged.
+    """
+    if ivt_time is None and mt_time is None:
+        return patient
+    if ivt_time is not None:
+        scan = ivt_time - assumed["scan_to_thrombolysis"]
+    else:
+        scan = mt_time - assumed["scan_to_thrombectomy"]
+    scan = max(float(scan), 0.0)
+    aligned = dict(patient)
+    aligned["arrival_to_scan_time"] = min(float(patient["arrival_to_scan_time"]), scan)
+    aligned["onset_to_arrival_time"] = scan - aligned["arrival_to_scan_time"]
+    return aligned
+
+
 def predict_many(booster, info, patient, time_pairs):
     """Predicted probabilities [independent, dependent, dead] for one patient
     under several treatment scenarios.
@@ -41,14 +65,16 @@ def predict_many(booster, info, patient, time_pairs):
     patient: dict of the model's patient features plus 'ethnicity' (a group name).
     time_pairs: list of (onset-to-thrombolysis, onset-to-thrombectomy) times in
     minutes, with None for a treatment not given. Untreated times are missing
-    (NaN), as in training.
+    (NaN), as in training. If info includes 'assumed_minutes', arrival and scan
+    times are aligned with each scenario's treatment times (see align_times).
     """
-    base = {f: float(patient[f]) for f in info["patient_features"]}
-    for group in info["ethnicities"]:
-        base[f"ethnicity_{group}"] = 1.0 if patient["ethnicity"] == group else 0.0
+    assumed = info.get("assumed_minutes")
     rows = []
     for ivt, mt in time_pairs:
-        row = dict(base)
+        p = align_times(patient, ivt, mt, assumed) if assumed else patient
+        row = {f: float(p[f]) for f in info["patient_features"]}
+        for group in info["ethnicities"]:
+            row[f"ethnicity_{group}"] = 1.0 if p["ethnicity"] == group else 0.0
         row["thrombolysis"] = 0.0 if ivt is None else 1.0
         row["onset_to_thrombolysis_time"] = np.nan if ivt is None else float(ivt)
         row["thrombectomy"] = 0.0 if mt is None else 1.0
@@ -74,10 +100,11 @@ def predict_banded(booster, info, patient, ivt_band=None, mt_band=None):
 
 
 def time_curves(booster, info, patient, first_band, ivt_band_for_both,
-                allow_thrombolysis=True, allow_thrombectomy=True):
+                allow_thrombolysis=True, allow_thrombectomy=True, first_mt_band=None):
     """Banded probabilities by treatment time, for each treatment.
 
     first_band: earliest band start at which treatment is possible.
+    first_mt_band: earliest thrombectomy band, if different from first_band.
     ivt_band_for_both: thrombolysis band used in the 'Both' curve, where the
     thrombectomy time varies (thrombectomy bands start no earlier than it).
     Returns a long DataFrame: treatment, band_start, band, minutes (band
@@ -95,7 +122,8 @@ def time_curves(booster, info, patient, first_band, ivt_band_for_both,
         for start in range(first_band, LAST_THROMBOLYSIS_BAND + 1, BAND_MINUTES):
             add("Thrombolysis only", start, predict_banded(booster, info, patient, ivt_band=start))
     if allow_thrombectomy:
-        for start in range(first_band, LAST_THROMBECTOMY_BAND + 1, BAND_MINUTES):
+        mt_first = first_band if first_mt_band is None else first_mt_band
+        for start in range(mt_first, LAST_THROMBECTOMY_BAND + 1, BAND_MINUTES):
             add("Thrombectomy only", start, predict_banded(booster, info, patient, mt_band=start))
         if allow_thrombolysis and ivt_band_for_both is not None:
             for start in range(ivt_band_for_both, LAST_THROMBECTOMY_BAND + 1, BAND_MINUTES):

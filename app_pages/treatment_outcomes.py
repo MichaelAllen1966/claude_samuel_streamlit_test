@@ -20,7 +20,7 @@ import streamlit as st
 import xgboost as xgb
 
 from app_utils.treatment_outcome_model import (
-    LAST_THROMBECTOMY_BAND, LAST_THROMBOLYSIS_BAND, band_label, band_start,
+    LAST_THROMBECTOMY_BAND, LAST_THROMBOLYSIS_BAND, align_times, band_label, band_start,
     predict_banded, time_curves)
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "treatment_outcomes"
@@ -56,13 +56,13 @@ def load_model():
 
 
 @st.cache_data(show_spinner=False)
-def cached_curves(patient_items, first_band, ivt_band_for_both, allow_ivt, allow_mt):
+def cached_curves(patient_items, ivt_band_for_both, allow_mt):
     """Time curves for one patient. Cached because each curve needs many
     predictions, and the patient (passed as a hashable tuple) often stays the
     same while the user changes other settings."""
     booster, info = load_model()
-    return time_curves(booster, info, dict(patient_items), first_band, ivt_band_for_both,
-                       allow_thrombolysis=allow_ivt, allow_thrombectomy=allow_mt)
+    return time_curves(booster, info, dict(patient_items), FIRST_IVT_BAND, ivt_band_for_both,
+                       allow_thrombectomy=allow_mt, first_mt_band=FIRST_MT_BAND)
 
 
 def age_label(age):
@@ -72,20 +72,33 @@ def age_label(age):
 
 booster, info = load_model()
 OUTCOMES = info["outcomes"]
-PROTOTYPES = info["prototypes"]
+# Prototypes that differ only in arrival time are not offered: arrival and scan
+# times here follow from the treatment times set in the sidebar
+PROTOTYPES = {name: p for name, p in info["prototypes"].items() if "Late arrival" not in name}
 SCAN_TO_IVT = info["assumed_minutes"]["scan_to_thrombolysis"]
 SCAN_TO_MT = info["assumed_minutes"]["scan_to_thrombectomy"]
 MIN_NIHSS_MT = info["rules"]["min_nihss_for_thrombectomy"]
+# Earliest bands offered: thrombolysis within 30 minutes of onset, or
+# thrombectomy within an hour, is rare
+FIRST_IVT_BAND, FIRST_MT_BAND = 30, 60
+IVT_BANDS = list(range(FIRST_IVT_BAND, LAST_THROMBOLYSIS_BAND + 1, 30))
+MT_BANDS = list(range(FIRST_MT_BAND, LAST_THROMBECTOMY_BAND + 1, 30))
 
 
 # ---------------------------------------------------------------------------
-# Sidebar: patient details
+# Sidebar: patient details and treatment times
 # ---------------------------------------------------------------------------
 
 def set_patient(prototype):
-    """Set every patient-detail widget to the values of a prototype."""
-    for feature, value in PROTOTYPES[prototype].items():
+    """Set every patient-detail widget to the values of a prototype, and the
+    treatment times to the defaults for its onset-to-scan time."""
+    p = PROTOTYPES[prototype]
+    for feature, value in p.items():
         st.session_state[f"to_{feature}"] = bool(value) if feature in TOGGLES else value
+    scan = p["onset_to_arrival_time"] + p["arrival_to_scan_time"]
+    ivt = min(max(band_start(scan + SCAN_TO_IVT), FIRST_IVT_BAND), LAST_THROMBOLYSIS_BAND)
+    mt = min(max(band_start(scan + SCAN_TO_MT), FIRST_MT_BAND), LAST_THROMBECTOMY_BAND)
+    st.session_state["to_ivt_band"], st.session_state["to_mt_band"] = ivt, mt
 
 
 def load_prototype():
@@ -93,9 +106,9 @@ def load_prototype():
     set_patient(st.session_state["to_prototype"])
 
 
-# First visit: start from the ideal patient. Keys start with "to_" so they do
-# not clash with the Thrombolysis decisions page, which has its own patient.
-if "to_prototype" not in st.session_state:
+# First visit (or a prototype no longer offered): start from the ideal patient.
+# Keys start with "to_" so they do not clash with the Thrombolysis decisions page.
+if st.session_state.get("to_prototype") not in PROTOTYPES or "to_ivt_band" not in st.session_state:
     st.session_state["to_prototype"] = "Ideal"
     set_patient("Ideal")
 
@@ -104,8 +117,6 @@ with st.sidebar:
     st.selectbox("Start from a patient prototype", list(PROTOTYPES), key="to_prototype",
                  on_change=load_prototype,
                  help="Sets all the details below; you can then change any of them.")
-    st.slider("Onset to arrival (minutes)", 0, 600, step=5, key="to_onset_to_arrival_time")
-    st.slider("Arrival to scan (minutes)", 0, 240, step=5, key="to_arrival_to_scan_time")
     st.slider("Stroke severity (NIHSS, 0-42)", 0, 42, key="to_stroke_severity")
     st.selectbox("Disability before the stroke (mRS)", list(MRS_LABELS),
                  format_func=MRS_LABELS.get, key="to_prior_disability")
@@ -118,16 +129,27 @@ with st.sidebar:
     st.toggle("Atrial fibrillation", key="to_atrial_fibrillation")
     st.toggle("Taking anticoagulants for atrial fibrillation", key="to_afib_anticoagulant")
 
+    st.header("Treatment times")
+    st.caption("Minutes after stroke onset, in 30-minute bands.")
+    st.select_slider("Thrombolysis", IVT_BANDS, key="to_ivt_band", format_func=band_label)
+    mt_possible = st.session_state["to_stroke_severity"] >= MIN_NIHSS_MT
+    st.select_slider("Thrombectomy", MT_BANDS, key="to_mt_band", format_func=band_label,
+                     disabled=not mt_possible)
+    if not mt_possible:
+        st.caption(f"Thrombectomy is not offered for NIHSS of {MIN_NIHSS_MT - 1} or less.")
+
+ivt_band = st.session_state["to_ivt_band"]
+mt_band = st.session_state["to_mt_band"] if mt_possible else None
+# With both treatments, thrombectomy cannot come before thrombolysis
+both_mt_band = max(mt_band, ivt_band) if mt_band is not None else None
+
+# The patient's arrival and scan times follow from the thrombolysis time (scan
+# 15 minutes before it), so 'no treatment' is the same patient as 'thrombolysis'.
+# Arrival-to-scan time comes from the prototype. Treated scenarios are aligned
+# in the same way inside the model code (align_times).
 patient = {f: float(st.session_state[f"to_{f}"]) for f in info["patient_features"]}
 patient["ethnicity"] = st.session_state["to_ethnicity"]
-scan_time = patient["onset_to_arrival_time"] + patient["arrival_to_scan_time"]
-
-# Treatment rules (as used to train and check the model in notebook 03)
-first_ivt_band = band_start(scan_time + SCAN_TO_IVT)
-ivt_possible = first_ivt_band <= LAST_THROMBOLYSIS_BAND   # Up to 4.5 hours after onset
-mt_possible = patient["stroke_severity"] >= MIN_NIHSS_MT
-first_mt_band = band_start(scan_time + SCAN_TO_IVT)   # Not before thrombolysis could be given
-mt_possible = mt_possible and first_mt_band <= LAST_THROMBECTOMY_BAND
+patient = align_times(patient, ivt_band + 15, None, info["assumed_minutes"])
 
 
 # ---------------------------------------------------------------------------
@@ -139,49 +161,13 @@ st.markdown(
     "A machine learning model predicts a patient's likely outcome when they leave "
     "hospital, with no treatment, with thrombolysis (clot-dissolving medicine), with "
     "thrombectomy (mechanical clot removal), or with both. Set the patient's details "
-    "in the sidebar and the treatment times below."
+    "and the treatment times in the sidebar."
 )
 st.caption(
     "Predictions show what happened to similar patients in national audit data. They "
     "are not proven treatment effects: see *About the model* at the foot of the page."
 )
 
-# --- Treatment times ----------------------------------------------------------------
-st.header("When is treatment given?")
-st.markdown(
-    f"This patient is scanned **{scan_time:.0f} minutes** after stroke onset. Times are "
-    "grouped into 30-minute bands, because the model cannot reliably tell apart "
-    "outcomes a few minutes apart."
-)
-col_ivt, col_mt = st.columns(2)
-ivt_band = mt_band = None
-with col_ivt:
-    if ivt_possible:
-        options = list(range(first_ivt_band, LAST_THROMBOLYSIS_BAND + 1, 30))
-        # No key: the selection resets to the default when the patient's times change
-        ivt_band = st.select_slider("Thrombolysis (minutes after onset)", options,
-                                    value=first_ivt_band, format_func=band_label)
-        st.caption(f"Default: {SCAN_TO_IVT} minutes after the scan.")
-    else:
-        st.info("Thrombolysis is not shown: it would be more than 4.5 hours after onset.",
-                icon=":material/schedule:")
-with col_mt:
-    if mt_possible:
-        options = list(range(first_mt_band, LAST_THROMBECTOMY_BAND + 1, 30))
-        default = min(band_start(scan_time + SCAN_TO_MT), LAST_THROMBECTOMY_BAND)
-        mt_band = st.select_slider("Thrombectomy (minutes after onset)", options,
-                                   value=default, format_func=band_label)
-        st.caption(f"Default: {SCAN_TO_MT} minutes after the scan, the median in the "
-                   "data (this includes transfers to another hospital).")
-    elif patient["stroke_severity"] < MIN_NIHSS_MT:
-        st.info(f"Thrombectomy is not shown: it is not offered for NIHSS of "
-                f"{MIN_NIHSS_MT - 1} or less.", icon=":material/info:")
-    else:
-        st.info("Thrombectomy is not shown: it would be more than 12 hours after onset.",
-                icon=":material/schedule:")
-
-# With both treatments, thrombectomy cannot come before thrombolysis
-both_mt_band = max(mt_band, ivt_band) if (ivt_band is not None and mt_band is not None) else None
 
 # --- Outcomes under each treatment ------------------------------------------------------
 st.header("What would the patient outcomes likely be?")
@@ -228,41 +214,37 @@ with st.expander("Show as a table"):
 
 # --- Effect of timing ---------------------------------------------------------------------
 st.header("How do outcomes change with time to treatment?")
-if not (ivt_possible or mt_possible):
-    st.info("Neither treatment is possible for this patient at these times.")
-else:
-    outcome_shown = st.radio("Outcome", OUTCOMES, horizontal=True, key="to_curve_outcome")
-    curves = cached_curves(tuple(sorted(patient.items())), first_ivt_band,
-                           ivt_band if ivt_possible else None, ivt_possible, mt_possible)
-    curves = curves.assign(percent=100 * curves[outcome_shown],
-                           band_end=curves["band_start"] + 30)
-    curves["treatment"] = curves["treatment"].replace(
-        {"Both": f"Both (thrombolysis {band_label(ivt_band)})" if ivt_band is not None else "Both"})
-    domain = [t for t in curves["treatment"].unique()]
-    colours = [TREATMENT_COLOURS[t.split(" (")[0]] for t in domain]
-    none_pct = 100 * scenarios["No treatment"][OUTCOMES.index(outcome_shown)]
+outcome_shown = st.radio("Outcome", OUTCOMES, horizontal=True, key="to_curve_outcome")
+curves = cached_curves(tuple(sorted(patient.items())), ivt_band, mt_possible)
+curves = curves.assign(percent=100 * curves[outcome_shown],
+                       band_end=curves["band_start"] + 30)
+curves["treatment"] = curves["treatment"].replace(
+    {"Both": f"Both (thrombolysis {band_label(ivt_band)})"})
+domain = [t for t in curves["treatment"].unique()]
+colours = [TREATMENT_COLOURS[t.split(" (")[0]] for t in domain]
+none_pct = 100 * scenarios["No treatment"][OUTCOMES.index(outcome_shown)]
 
-    # One flat line per 30-minute band, so the chart shows the bands used
-    bands = alt.Chart(curves).mark_rule(strokeWidth=4).encode(
-        x=alt.X("band_start:Q", title="Time of treatment (minutes after onset; for "
-                                      "'Both', time of thrombectomy)",
-                scale=alt.Scale(domain=[0, 720]),
-                axis=alt.Axis(values=list(range(0, 721, 60)))),   # Hourly ticks
-        x2="band_end:Q",
-        y=alt.Y("percent:Q", title=f"{outcome_shown} (%)", scale=alt.Scale(domain=[0, 100]),
-                axis=alt.Axis(values=list(range(0, 101, 20)))),
-        color=alt.Color("treatment:N", title=None, scale=alt.Scale(domain=domain, range=colours),
-                        legend=alt.Legend(orient="bottom", labelLimit=400)),
-        tooltip=[alt.Tooltip("treatment:N", title="Treatment"),
-                 alt.Tooltip("band:N", title="Time band"),
-                 alt.Tooltip("percent:Q", title="Probability (%)", format=".1f")],
-    )
-    no_treatment = alt.Chart(pd.DataFrame({"y": [none_pct]})).mark_rule(
-        strokeDash=[6, 4], color="#8c8c8c").encode(y="y:Q")
-    st.altair_chart((no_treatment + bands).properties(height=380), width="stretch")
-    st.caption(f"Each line shows the average prediction over a 30-minute band of treatment "
-               f"time. Dashed line: no treatment ({none_pct:.0f}%). Thrombolysis is shown up "
-               f"to 4.5 hours after onset and thrombectomy up to 12 hours.")
+# One flat line per 30-minute band, so the chart shows the bands used
+bands = alt.Chart(curves).mark_rule(strokeWidth=4).encode(
+    x=alt.X("band_start:Q", title="Time of treatment (minutes after onset; for "
+                                  "'Both', time of thrombectomy)",
+            scale=alt.Scale(domain=[0, 720]),
+            axis=alt.Axis(values=list(range(0, 721, 60)))),   # Hourly ticks
+    x2="band_end:Q",
+    y=alt.Y("percent:Q", title=f"{outcome_shown} (%)", scale=alt.Scale(domain=[0, 100]),
+            axis=alt.Axis(values=list(range(0, 101, 20)))),
+    color=alt.Color("treatment:N", title=None, scale=alt.Scale(domain=domain, range=colours),
+                    legend=alt.Legend(orient="bottom", labelLimit=400)),
+    tooltip=[alt.Tooltip("treatment:N", title="Treatment"),
+             alt.Tooltip("band:N", title="Time band"),
+             alt.Tooltip("percent:Q", title="Probability (%)", format=".1f")],
+)
+no_treatment = alt.Chart(pd.DataFrame({"y": [none_pct]})).mark_rule(
+    strokeDash=[6, 4], color="#8c8c8c").encode(y="y:Q")
+st.altair_chart((no_treatment + bands).properties(height=380), width="stretch")
+st.caption(f"Each line shows the average prediction over a 30-minute band of treatment "
+           f"time. Dashed line: no treatment ({none_pct:.0f}%). Thrombolysis is shown up "
+           f"to 4.5 hours after onset and thrombectomy up to 12 hours.")
 
 # --- About the model --------------------------------------------------------------------------
 with st.expander("About the model"):
@@ -286,8 +268,10 @@ observed proportions agree closely, overall and for each treatment group. Area u
 ROC curve (1 is perfect, 0.5 is chance): independent {perf['auc_0']:.2f}, dependent
 {perf['auc_1']:.2f}, dead {perf['auc_2']:.2f}.
 
-**Assumptions used on this page.** Thrombolysis is given {SCAN_TO_IVT} minutes after the
-scan and thrombectomy {SCAN_TO_MT} minutes after the scan unless changed. Thrombectomy
+**Assumptions used on this page.** The patient's arrival and scan times are set from the
+treatment times: the scan is {SCAN_TO_IVT} minutes before thrombolysis (or, for
+thrombectomy alone, {SCAN_TO_MT} minutes before thrombectomy, the median in the data,
+which includes transfers to another hospital). Thrombectomy
 is not given before thrombolysis, nor for NIHSS of {MIN_NIHSS_MT - 1} or less. Predictions
 are averaged over each 30-minute band of treatment time, because tree-based models change
 in steps and some times have few patients.
