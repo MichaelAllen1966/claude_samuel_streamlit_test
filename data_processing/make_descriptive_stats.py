@@ -42,6 +42,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# File locations, relative to the project root (this script is in data_processing/)
 ROOT = Path(__file__).resolve().parents[1]
 INPUT_FILE = ROOT / "data" / "cleaned_data.csv"
 TEAMS_FILE = ROOT / "data" / "stroke_teams_2025.csv"
@@ -51,6 +52,7 @@ LOCATIONS_FILE = OUTPUT_DIR / "stroke_team_locations.csv"
 
 MIN_N = 10  # Suppress any statistic based on fewer patients than this
 SUPPRESSED = "suppressed"  # Marker for withheld values, before they are blanked
+# Group label and clinical thresholds
 NATIONAL = "All England & Wales"
 FOUR_HOURS = 240  # minutes
 AGE_80_PLUS = 80  # Age is recorded as 5-year band midpoints (82.5 = 80-84)
@@ -66,9 +68,11 @@ ID_COLUMNS = ["subset", "year", "group_type", "group", "country"]
 def _summary(values, func):
     """Apply func to non-missing values: missing if there are none,
     SUPPRESSED if there are fewer than MIN_N."""
+    # Missing values are excluded from every statistic
     values = values.dropna()
     if len(values) == 0:
         return np.nan
+    # Too few patients to publish safely: mark as withheld
     if len(values) < MIN_N:
         return SUPPRESSED
     return func(values)
@@ -104,6 +108,7 @@ def median(values):
 
 def load_teams(path=TEAMS_FILE):
     """Stroke team names and locations."""
+    # Rename SSNAP team-table columns to the names used in this project
     teams = pd.read_csv(path).rename(columns={
         "SSNAP name": "stroke_team",
         "Country": "country",
@@ -121,6 +126,7 @@ def add_derived_columns(df):
     """Add 0/1 indicator columns used in the summaries (missing kept as NaN)."""
     df = df.copy()
 
+    # Age is in 5-year bands (mid-points), so >= 80 selects the 80-84 band and above
     df["age_80_plus"] = (df["age"] >= AGE_80_PLUS).astype(float)
 
     # Arrival within 4 hours of known onset. Denominator is all admissions:
@@ -133,11 +139,14 @@ def add_derived_columns(df):
 
     # Modified Rankin Scale (mRS) before stroke and at discharge
     df["prestroke_mrs_0_2"] = (df["prior_disability"] <= 2).astype(float)
+    # Keep discharge indicators missing where discharge mRS is missing, so those
+    # patients are left out of the denominator rather than counted as 0
     discharge_known = df["discharge_disability"].notna()
     df["discharge_mrs_0_2"] = (df["discharge_disability"] <= 2).where(
         discharge_known).astype(float)
     df["discharge_mrs_5_6"] = (df["discharge_disability"] >= 5).where(
         discharge_known).astype(float)
+    # Change in mRS from before the stroke to discharge (positive = more disabled)
     df["increased_disability"] = df["discharge_disability"] - df["prior_disability"]
 
     return df
@@ -150,6 +159,7 @@ def add_derived_columns(df):
 def summarise(g):
     """Summary statistics for one group of admissions."""
     n = len(g)
+    # Subgroups used as denominators for some rates and times
     infarction = g[g["infarction"] == 1]
     infarction_4hrs = infarction[infarction["arrive_within_4hrs"] == 1]
     lvo = g[g["lvo"] == 1]
@@ -157,6 +167,7 @@ def summarise(g):
     mt = g[g["thrombectomy"] == 1]
 
     return {
+        # Counts (n_infarction is the denominator for infarction-based funnel plots)
         "admissions": count(n),
         "n_infarction": count(len(infarction)),  # Denominator for funnel plots
 
@@ -225,6 +236,7 @@ def summarise(g):
 def blank_suppressed(stats):
     """Replace SUPPRESSED markers with missing values, and list them."""
     suppressed = [k for k, v in stats.items() if isinstance(v, str) and v == SUPPRESSED]
+    # Blank withheld values so they cannot be read from the output
     for k in suppressed:
         stats[k] = np.nan
     stats["suppressed"] = ";".join(suppressed)
@@ -233,6 +245,7 @@ def blank_suppressed(stats):
 
 def patient_groups(df):
     """Yield (group_type, group, country, admissions) for one year."""
+    # National, then each country, then each stroke team
     yield "national", NATIONAL, None, df
     for country, d in df.groupby("country"):
         yield "country", f"All {country}", country, d
@@ -242,11 +255,13 @@ def patient_groups(df):
 
 def build_rows(df, subset):
     """Summaries for every group, for all years combined and each year."""
+    # Label for all years combined, e.g. 2020 to 2025
     all_years = f"{df['year'].min()} to {df['year'].max()}"
     year_groups = [(all_years, df)] + [
         (str(year), df_year) for year, df_year in df.groupby("year")]
 
     rows = []
+    # Summarise every group, for all years combined and for each year
     for year_label, df_year in year_groups:
         for group_type, group, country, d in patient_groups(df_year):
             rows.append({"subset": subset, "year": year_label,
@@ -258,6 +273,7 @@ def build_rows(df, subset):
 
 def build_table(df):
     """Summaries for all admissions and for arrivals within 4 hours."""
+    # The 4-hour subset supports the app's "limit to arrival within 4 hours" toggle
     subsets = {
         "all": df,
         "arrive_4hrs": df[df["arrive_within_4hrs"] == 1],
@@ -268,6 +284,7 @@ def build_table(df):
 
     table = pd.DataFrame(rows)
     stat_columns = [c for c in table.columns if c not in ID_COLUMNS + ["suppressed"]]
+    # Round statistics only (not identifiers or the suppressed list)
     table[stat_columns] = table[stat_columns].round(1)
     return table
 
@@ -278,30 +295,38 @@ def build_table(df):
 
 def check_no_patient_data(table, patient_columns):
     """Stop if the output could contain individual patient data."""
+    # One row per subset, year and group: never one row per patient
     assert not table.duplicated(["subset", "year", "group"]).any(), \
         "Duplicate groups"
+    # Published counts must meet the small-number threshold
     for col in ["admissions", "n_infarction"]:
         assert (table[col].dropna() >= MIN_N).all(), f"{col} below MIN_N"
+    # No patient-level column may be copied into the output
     leaked = (set(patient_columns) - set(ID_COLUMNS)) & set(table.columns)
     assert not leaked, f"Patient-level columns in output: {leaked}"
 
 
 def main():
+    # Load patient-level data (local only) and the stroke team look-up
     df = pd.read_csv(INPUT_FILE, low_memory=False)
     patient_columns = list(df.columns)
     teams = load_teams()
 
+    # Every team in the patient data must have a location and country
     missing = set(df["stroke_team"]) - set(teams["stroke_team"])
     assert not missing, f"Teams missing from {TEAMS_FILE.name}: {missing}"
     teams = teams[teams["stroke_team"].isin(df["stroke_team"])]
 
+    # Add country to each admission, for the country-level groups
     df = df.merge(teams[["stroke_team", "country"]],
                   on="stroke_team", how="left")
     df = add_derived_columns(df)
 
+    # Summarise, then check for patient-level data before anything is saved
     table = build_table(df)
     check_no_patient_data(table, patient_columns)
 
+    # Save the aggregated outputs used by the app
     OUTPUT_DIR.mkdir(exist_ok=True)
     table.to_csv(STATS_FILE, index=False)
     teams.to_csv(LOCATIONS_FILE, index=False)

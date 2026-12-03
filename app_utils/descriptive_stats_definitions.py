@@ -15,6 +15,8 @@ NATIONAL = "All England & Wales"
 MIN_N = 10  # Must match MIN_N in data_processing/make_descriptive_stats.py
 
 
+# One statistic shown in the app: its CSV column, display label, number
+# format, table section and plain-language definition
 @dataclass(frozen=True)
 class Stat:
     column: str
@@ -26,9 +28,12 @@ class Stat:
     iqr: tuple[str, str] | None = None  # Quartile columns shown with a median
 
 
+# Order of the section tabs in the results table
 SECTIONS = ["Patients", "Onset and arrival", "Ambulance", "Scan", "Thrombolysis",
             "Thrombectomy", "Outcomes"]
 
+# All statistics, in display order. headline=True also puts a statistic in the
+# Headline tab; iqr names quartile columns shown in brackets after a median.
 STATS = [
     # Patients
     Stat("admissions", "Admissions", "count", "Patients",
@@ -176,6 +181,7 @@ STATS = [
     Stat("median_length_of_stay", "Length of stay (days)", "num0", "Outcomes",
          "Median length of stay in stroke care."),
 ]
+# Look-ups used by the page
 STAT_BY_COLUMN = {s.column: s for s in STATS}
 HEADLINE_STATS = [s for s in STATS if s.headline]
 
@@ -237,6 +243,8 @@ FORMAT_DESCRIPTIONS = {
 
 def data_dictionary():
     """One row per column of descriptive_stats.csv, in file order."""
+    # Identifier columns first, then each statistic (followed by its quartiles),
+    # then the suppressed list: the same order as descriptive_stats.csv
     rows = [{"column": c, "label": "", "section": "Identifier",
              "format": "Text", "definition": d} for c, d in ID_COLUMNS]
     for s in STATS:

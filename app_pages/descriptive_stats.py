@@ -26,6 +26,7 @@ from app_utils.descriptive_stats_definitions import (
     data_dictionary,
 )
 
+# streamlit_data/ is at the project root, one level above app_pages/
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data"
 
 # Colours: map uses RGB lists, charts use hex
@@ -34,6 +35,8 @@ COLOUR_SELECTED = [214, 39, 40]
 COLOUR_MT_CENTRE = [31, 119, 180]
 COLOUR_OTHER = [140, 140, 140]
 
+# Statistics offered in chart selectors, and short labels for chart axes
+# (without the "median (IQR)" suffix used in tables)
 FEATURES = [s.column for s in STATS]
 LABEL = {s.column: s.label.replace(": median (IQR)", "") for s in STATS}
 
@@ -42,6 +45,7 @@ LABEL = {s.column: s.label.replace(": median (IQR)", "") for s in STATS}
 # Data and formatting
 # ---------------------------------------------------------------------------
 
+# Cached, so the CSV files are read once rather than on every rerun
 @st.cache_data
 def load_data():
     stats = pd.read_csv(DATA_DIR / "descriptive_stats.csv",
@@ -61,12 +65,14 @@ def format_number(value, fmt):
 
 def format_cell(row, stat):
     """Formatted value: "<10" if withheld, "–" if not recorded."""
+    # Withheld values (fewer than MIN_N patients) are shown differently from missing ones
     if stat.column in row["suppressed"].split(";"):
         return f"<{MIN_N}"
     value = row[stat.column]
     if pd.isna(value):
         return "–"
     text = format_number(value, stat.fmt)
+    # Medians with quartiles are shown as "median (lower-upper quartile)"
     if stat.iqr:
         low, high = (row[c] for c in stat.iqr)
         if pd.notna(low) and pd.notna(high):
@@ -83,6 +89,7 @@ def stats_table(columns, stat_list):
 
 
 def show_table(table):
+    # Height fits all rows, so the table does not scroll internally
     st.dataframe(table, hide_index=True, width="stretch",
                  height=35 * (len(table) + 1) + 3)
 
@@ -100,6 +107,7 @@ def toggle_team_from_map(map_key):
     """Add or remove a clicked team from the selection, then reset the map."""
     state = st.session_state.get(map_key)
     if state is not None:
+        # Teams clicked in the "teams" map layer; add each one, or remove it if already selected
         objects = state["selection"]["objects"].get("teams", [])
         selected = list(st.session_state["selected_groups"])
         for obj in objects:
@@ -115,6 +123,7 @@ def toggle_team_from_map(map_key):
 
 def team_map(teams, stats_year, selected):
     """Map of stroke teams: hover for details, click to select."""
+    # Pre-format tooltip text for each team (pydeck tooltips show plain fields)
     team_rows = stats_year[stats_year["group_type"] == "team"].set_index("group")
     data = teams.copy()
     for col in ["admissions", "pct_thrombolysis", "pct_thrombectomy"]:
@@ -125,12 +134,14 @@ def team_map(teams, stats_year, selected):
         ]
     data["role"] = data["thrombectomy_centre"].map(
         {1: "Thrombectomy centre", 0: "No thrombectomy on site"})
+    # Colour: selected (red), thrombectomy centre (blue), other team (grey)
     data["colour"] = [
         COLOUR_SELECTED if team in selected
         else COLOUR_MT_CENTRE if centre == 1 else COLOUR_OTHER
         for team, centre in zip(data["stroke_team"], data["thrombectomy_centre"])
     ]
 
+    # One circle per team; radius in metres, kept within a readable pixel size
     layer = pdk.Layer(
         "ScatterplotLayer",
         id="teams",
@@ -164,6 +175,7 @@ def team_map(teams, stats_year, selected):
         map_style=pdk.map_styles.CARTO_LIGHT,
         tooltip=tooltip,
     )
+    # The key changes after each click (see toggle_team_from_map)
     map_key = f"team_map_{st.session_state['map_version']}"
     st.pydeck_chart(
         deck,
@@ -189,9 +201,11 @@ def strip_plots(stats_year, selected, measures):
         data["selected"] = data["group"].isin(selected)
         x = alt.X("value:Q", title=None, scale=alt.Scale(zero=False),
                   axis=alt.Axis(grid=False))
+        # Random vertical jitter spreads out overlapping teams; the y axis has no meaning
         y = alt.Y("jitter:Q", axis=None, scale=alt.Scale(domain=[-0.2, 1.2]))
         tooltip = [alt.Tooltip("group:N", title="Team"),
                    alt.Tooltip("value:Q", title=LABEL[col], format=".1f")]
+        # Other teams in grey, with selected teams drawn on top in red
         base = alt.Chart(data).transform_calculate(jitter="random()")
         others = base.transform_filter("!datum.selected").mark_circle(
             size=30, color=GREY, opacity=0.5).encode(x=x, y=y, tooltip=tooltip)
@@ -199,6 +213,7 @@ def strip_plots(stats_year, selected, measures):
             size=120, color=RED, opacity=1, stroke="white", strokeWidth=1
         ).encode(x=x, y=y, tooltip=tooltip)
         layers = [others, chosen]
+        # Dashed line at the national value
         if not national.empty and pd.notna(national[col].iloc[0]):
             layers.append(
                 alt.Chart(pd.DataFrame({"value": [national[col].iloc[0]]}))
@@ -209,6 +224,7 @@ def strip_plots(stats_year, selected, measures):
         charts.append(alt.layer(*layers).properties(
             width=760, height=60,
             title=alt.TitleParams(LABEL[col], anchor="start", fontSize=13)))
+    # Stack the strips; each has its own x scale
     return alt.vconcat(*charts, spacing=18).resolve_scale(x="independent")
 
 
@@ -221,11 +237,14 @@ def overdispersion(rate, target, n):
     added to each team's sampling variance when drawing control limits.
     Returns (phi, tau2); tau2 is 0 if there is no overdispersion.
     """
+    # Binomial sampling variance of each team's rate if it equalled the target
     s2 = target * (1 - target) / n
     z = (rate - target) / np.sqrt(s2)
+    # Winsorise z-scores at the 10th and 90th percentiles so outlying teams do not inflate phi
     z_low, z_high = np.percentile(z, [10, 90])
     phi = np.mean(np.clip(z, z_low, z_high) ** 2)
     k = len(z)
+    # Spiegelhalter's moment estimate of the between-team variance tau^2, with inverse-variance weights
     w = 1 / s2
     tau2 = (k * phi - (k - 1)) / (w.sum() - (w ** 2).sum() / w.sum())
     return phi, max(tau2, 0.0)
@@ -240,6 +259,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
         ["group", rate_col, denom_col]].dropna()
     national = stats_year.loc[stats_year["group"] == NATIONAL, rate_col].iloc[0] / 100
     phi, tau2 = overdispersion(teams[rate_col] / 100, national, teams[denom_col])
+    # With the toggle off, the limits reflect chance alone
     if not adjust:
         tau2 = 0.0
 
@@ -247,6 +267,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
     n = np.linspace(max(MIN_N, 0.8 * teams[denom_col].min()),
                     teams[denom_col].max() * 1.05, 300)
     se = np.sqrt(national * (1 - national) / n + tau2)
+    # Upper and lower 95% and 99.8% limit lines, kept within 0-100%
     limits = pd.concat([
         pd.DataFrame({"n": n, "rate": 100 * np.clip(national + sign * z * se, 0, 1),
                       "limit": label, "line": f"{label} {sign}"})
@@ -255,6 +276,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
     ])
 
     # Classify each team against the limits
+    # Classify each team by its z-score against the (adjusted) limits
     team_se = np.sqrt(national * (1 - national) / teams[denom_col] + tau2)
     z = (teams[rate_col] / 100 - national) / team_se
     teams["position"] = np.select(
@@ -263,6 +285,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
          "Below 95% limit"], default="Within limits")
     teams["selected"] = teams["group"].isin(selected)
 
+    # Layers: limit lines, national rate, team points, and labels for selected teams
     denom_label = LABEL[denom_col]
     x = alt.X(f"{denom_col}:Q", title=denom_label)
     lines = alt.Chart(limits).mark_line(color="#555555", strokeWidth=1).encode(
@@ -310,9 +333,11 @@ def regression(data, x_col, y_col):
     n = len(d)
     if n < 3 or d[x_col].nunique() < 2:
         return None, n, None
+    # Ordinary least squares, each team weighted equally
     fit = sps.linregress(d[x_col], d[y_col])
     xs = np.linspace(d[x_col].min(), d[x_col].max(), 100)
     predicted = fit.intercept + fit.slope * d[x_col]
+    # 95% confidence band for the fitted line (the mean), from the residual standard error
     resid_se = np.sqrt(((d[y_col] - predicted) ** 2).sum() / (n - 2))
     sxx = ((d[x_col] - d[x_col].mean()) ** 2).sum()
     se_mean = resid_se * np.sqrt(1 / n + (xs - d[x_col].mean()) ** 2 / sxx)
@@ -331,12 +356,14 @@ def format_p(p):
 # Page
 # ---------------------------------------------------------------------------
 
+# Options for the year and team selectors; the all-years label sorts first
 stats_all, teams = load_data()
 all_years = sorted(stats_all["year"].unique(), key=lambda y: (" to " not in y, y))
 countries = sorted(stats_all.loc[stats_all["group_type"] == "country", "group"].unique())
 team_names = sorted(teams["stroke_team"])
 group_options = [NATIONAL] + countries + team_names
 
+# The team selection persists across reruns; map_version resets the map after each click
 st.session_state.setdefault("selected_groups", [NATIONAL])
 st.session_state.setdefault("map_version", 0)
 
@@ -355,6 +382,7 @@ years = col_years.multiselect("Select year(s)", all_years, default=[all_years[0]
 limit_4hrs = col_toggle.toggle("Limit to arrival within 4 hours")
 st.multiselect("Select team(s)", group_options, key="selected_groups")
 
+# Filter to the chosen subset; the map and figures use the first selected year
 subset = "arrive_4hrs" if limit_4hrs else "all"
 stats = stats_all[stats_all["subset"] == subset]
 selected = st.session_state["selected_groups"]
@@ -369,16 +397,19 @@ st.caption(
 
 # --- Results table -----------------------------------------------------------
 st.header("Results")
+# Nothing to show without a year
 if not years:
     st.info("Select at least one year.")
     st.stop()
 
 # England & Wales is always shown first, as a reference
 table_groups = [NATIONAL] + [g for g in selected if g != NATIONAL]
+# One table column per selected group and year (skipping combinations with no data)
 indexed = stats.set_index(["group", "year"])
 columns = [(f"{g} ({y})", indexed.loc[(g, y)])
            for g in table_groups for y in years if (g, y) in indexed.index]
 
+# Headline tab, then one tab per section, each with its definitions
 tabs = st.tabs(["Headline"] + SECTIONS)
 with tabs[0]:
     show_table(stats_table(columns, HEADLINE_STATS))
@@ -397,6 +428,7 @@ st.caption(
 )
 
 # --- Downloads ---------------------------------------------------------------
+# Downloads contain raw values, not the formatted text shown in the tables
 selected_rows = stats[stats["group"].isin(table_groups) & stats["year"].isin(years)]
 d1, d2, d3 = st.columns(3)
 d1.download_button(
@@ -446,6 +478,7 @@ adjust = c2.toggle("Allow for variation between teams (overdispersion)", value=T
                    help="Spiegelhalter (2005) additive random-effects method, with "
                         "z-scores winsorised at 10%. Turn off for limits based on "
                         "chance alone.")
+# Draw the funnel plot and count the teams outside the limits
 chart, counts, (phi, tau2) = funnel_plot(stats_focus, selected, rate_col, adjust)
 st.altair_chart(chart, width="stretch")
 above = int(counts.get("Above 99.8% limit", 0))
@@ -468,6 +501,7 @@ st.caption(
 st.header("One feature over time")
 feature = st.selectbox("Pick a feature to plot", FEATURES, format_func=LABEL.get,
                        key="feature_time")
+# The line chart uses single years only (not all years combined)
 single_years = [y for y in all_years if " to " not in y]
 over_time = stats[stats["group"].isin(table_groups) & stats["year"].isin(single_years)]
 chart = alt.Chart(over_time).mark_line(point=True).encode(
@@ -489,6 +523,7 @@ y_feature = c2.selectbox("Feature for y-axis", FEATURES, format_func=LABEL.get,
 scatter_year = c3.selectbox("Year", all_years)
 show_fit = st.toggle("Show regression line", value=True)
 
+# Teams only, for the chosen year, coloured as selected / thrombectomy centre / other
 scatter = stats[(stats["group_type"] == "team") & (stats["year"] == scatter_year)].copy()
 centre = scatter["group"].map(teams.set_index("stroke_team")["thrombectomy_centre"])
 scatter["Team type"] = [
@@ -513,6 +548,7 @@ points = alt.Chart(scatter).mark_circle(size=70, opacity=0.8).encode(
         alt.Tooltip(f"{y_feature}:Q", title=y_title),
     ],
 )
+# Add the regression band, line and R-squared/p label when requested
 layers = [points]
 fit, n_fit, line = regression(scatter, x_feature, y_feature) if show_fit else (None, 0, None)
 if fit is not None:
@@ -529,6 +565,7 @@ if fit is not None:
 st.altair_chart(alt.layer(*layers), width="stretch")
 
 if fit is not None:
+    # Slope with its 95% confidence interval, for the caption
     t = sps.t.ppf(0.975, n_fit - 2)
     low, high = fit.slope - t * fit.stderr, fit.slope + t * fit.stderr
     st.caption(
