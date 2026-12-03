@@ -54,3 +54,16 @@ Pages are in `app_pages/` (not `pages/`) to avoid Streamlit's older automatic pa
 Run locally: `conda activate sam3-streamlit` then `streamlit run app.py`.
 
 Status: all four pages are placeholders.
+
+## Data processing (local only)
+
+Scripts in `data_processing/` read patient-level data from `data/` and write aggregated tables to `streamlit_data/`. They are run locally by hand; the app never imports or runs them.
+
+- `make_descriptive_stats.py` reads `data/cleaned_data.csv` and `data/stroke_teams_2025.csv`, and writes:
+  - `streamlit_data/descriptive_stats.csv`: one row per subset (`all` / `arrive_4hrs`) x year (each year plus "2020 to 2025") x group ("All England & Wales", "All England", "All Wales", each stroke team). Covers patient mix, onset/arrival, ambulance and scan times, thrombolysis, thrombectomy (use, timings, transfers) and discharge outcomes. Modelled on https://stroke-predictions.streamlit.app/Descriptive_statistics. No regional groupings (dropped by request).
+  - `streamlit_data/stroke_team_locations.csv`: team name, city, country, latitude/longitude, thrombectomy centre flag (`Use_MT`, 2025) and thrombectomy unit.
+- Disclosure control: any statistic based on fewer than 10 patients (`MIN_N`) is set to missing, and the script checks the output contains no patient-level rows or columns before saving.
+
+## Descriptive statistics page
+
+`app_pages/descriptive_stats.py` reads only the two `streamlit_data/` files above. Features: year and team selection, "limit to arrival within 4 hours" toggle, a pydeck map of teams (hover for details; click to add/remove a team; scroll-zoom disabled so the page scrolls), results table with CSV download, one feature over time (Altair line chart), and relation between two features across teams (Altair scatter, selected teams highlighted).

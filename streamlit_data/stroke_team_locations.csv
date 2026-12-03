@@ -1,0 +1,117 @@
+stroke_team,city,country,latitude,longitude,thrombectomy_centre,mt_transfer_unit
+John Radcliffe Hospital,Oxford,England,51.7638705791614,-1.21980631318006,1,John Radcliffe Hospital
+Royal Berkshire Hospital,Reading,England,51.4510218243252,-0.959330046811133,0,John Radcliffe Hospital
+Wycombe General Hospital,High Wycombe,England,51.626441627287,-0.753427876955994,0,John Radcliffe Hospital
+Countess of Chester Hospital,Chester,England,53.2088002915049,-2.89788420554075,0,University Hospital Aintree
+University Hospital Aintree,Aintree,England,53.4663225961447,-2.93110382448232,1,University Hospital Aintree
+Whiston Hospital HASU,Prescot,England,53.4204691574942,-2.78495363551978,0,University Hospital Aintree
+Wirral Arrowe Park Hospital,Wirral,England,53.3702136339658,-3.09618396895481,0,University Hospital Aintree
+Chesterfield Royal,Chesterfield,England,53.2362136200304,-1.40005134897679,0,Royal Hallamshire Hospital
+Kings Mill Hospital,Mansfield,England,53.1343398097348,-1.23228437448848,0,Queen's Medical Centre - Nottingham
+Leicester Royal Infirmary,Leicester,England,52.6278165276874,-1.13480277925091,0,Queen's Medical Centre - Nottingham
+Lincoln County Hospital,Lincoln,England,53.2335753886509,-0.519635111940644,0,Queen's Medical Centre - Nottingham
+Northampton General Hospital,Northampton,England,52.2360536123159,-0.883844017871808,0,John Radcliffe Hospital
+Queen's Medical Centre - Nottingham,Nottingham,England,52.9434388160395,-1.185799590012,1,Queen's Medical Centre - Nottingham
+Royal Derby Hospital,Derby,England,52.9111927427846,-1.51451424931686,0,Queen's Medical Centre - Nottingham
+Addenbrooke's Hospital,Cambridge,England,52.1737406819892,0.139114480160586,1,Addenbrooke's Hospital
+Colchester General Hospital,Colchester,England,51.9101640973466,0.899182347494127,0,Royal London Hospital HASU
+Ipswich Hospital,Ipswich,England,52.0568488550002,1.1979147145838,0,Addenbrooke's Hospital
+James Paget Hospital,Great Yarmouth,England,52.5616719862226,1.71797997370448,0,Addenbrooke's Hospital
+Norfolk and Norwich University Hospital,Norwich,England,52.6180857993543,1.22106688985047,0,Addenbrooke's Hospital
+Peterborough City Hospital,Peterborough,England,52.5839210847189,-0.279385619734279,0,Addenbrooke's Hospital
+Queen Elizabeth Hospital Kings Lynn,Kings Lynn,England,52.756772402313,0.44698404142333,0,Addenbrooke's Hospital
+West Suffolk Hospital,Bury St Edmunds,England,52.2316622761548,0.709175611560873,0,Addenbrooke's Hospital
+Basildon University Hospital,Basildon,England,51.5576770854241,0.450556811987561,0,Royal London Hospital HASU
+Broomfield Hospital,Chelmsford,England,51.7746544008667,0.465993496844765,0,Royal London Hospital HASU
+Lister Hospital,Stevenage,England,51.9246106367034,-0.212726033417137,0,Charing Cross Hospital HASU
+Luton and Dunstable Hospital,Luton and Dunstable,England,51.8954050732183,-0.476044000548676,0,Charing Cross Hospital HASU
+Milton Keynes General Hospital,Milton Keynes,England,52.0263737755636,-0.735795604621983,0,John Radcliffe Hospital
+Southend Hospital,Southend,England,51.5538375205588,0.688617436073188,0,Royal London Hospital HASU
+Watford General Hospital,Watford,England,51.6489209238077,-0.404187444550669,0,Charing Cross Hospital HASU
+East Surrey Hospital,Redhill,England,51.2191939720502,-0.162009298908532,0,St George's Hospital HASU
+Epsom Hospital,Epsom,England,51.3255181033895,-0.273231040865282,0,St George's Hospital HASU
+Frimley Park Hospital,Frimley Park,England,51.319666275095,-0.742028678899665,0,St George's Hospital HASU
+St Peter's Hospital,Chertsey,England,51.3778316232928,-0.527060332771996,0,King's College Hospital HASU
+Fairfield General Hospital,Bury,England,53.6005046781191,-2.25533601340452,0,Salford Royal Hospital
+Salford Royal Hospital,Salford,England,53.4875446913618,-2.32342429711137,1,Salford Royal Hospital
+Stepping Hill Hospital,Stockport,England,53.3837778944744,-2.13201978467141,0,Salford Royal Hospital
+Hull Royal Infirmary,Hull,England,53.7441134781378,-0.35814636322612,1,Hull Royal Infirmary
+Scunthorpe General Hospital,Scunthorpe,England,53.5875824511185,-0.667599071909811,0,Hull Royal Infirmary
+York Hospital,York,England,53.9689521446767,-1.08428478372354,0,Hull Royal Infirmary
+Darent Valley Hospital,Dartford,England,51.4349523086993,0.258644906557562,0,Royal London Hospital HASU
+East Kent HASU,Canterbury,England,51.2665886862216,1.08708325821267,0,Royal London Hospital HASU
+Maidstone District General Hospital,Maidstone,England,51.2736620056562,0.483973960618425,0,Royal London Hospital HASU
+Blackpool Victoria Hospital,Blackpool,England,53.8206603713282,-3.01627940937185,0,Royal Preston Hospital
+Furness General Hospital,Furness,England,54.1363951868974,-3.2078839040275,0,Royal Preston Hospital
+Royal Blackburn Hospital,Blackburn,England,53.7355595277693,-2.46271611507825,0,Royal Preston Hospital
+Royal Lancaster Infirmary,Lancaster,England,54.0428887158104,-2.79902140888289,0,Royal Preston Hospital
+Royal Preston Hospital,Preston,England,53.7913497648167,-2.70740336464945,1,Royal Preston Hospital
+Charing Cross Hospital HASU,Charing Cross,England,51.4737165811988,-0.212736111308184,1,Charing Cross Hospital HASU
+King's College Hospital HASU,Kings College,England,51.4695052907757,-0.0932514945350423,1,King's College Hospital HASU
+Northwick Park Hospital HASU,Harrow,England,51.5754068358267,-0.322037114413578,0,Charing Cross Hospital HASU
+Princess Royal University Hospital HASU,Princess Royal,England,51.3662434074157,0.0591464390000555,0,King's College Hospital HASU
+Queens Hospital Romford HASU,Romford,England,51.5686465521504,0.179030640661934,1,Queens Hospital Romford HASU
+Royal London Hospital HASU,Royal London,England,51.5190178361295,-0.0581329916047372,1,Royal London Hospital HASU
+St George's Hospital HASU,St George’s,England,51.4267183590926,-0.175746211515488,1,St George's Hospital HASU
+University College Hospital HASU,UCL,England,51.5248907722667,-0.136910525787811,1,University College Hospital HASU
+Cumberland Infirmary,Carlisle,England,54.8957447020199,-2.95529485093638,0,Royal Victoria Infirmary
+James Cook University Hospital,Middlesbrough,England,54.5517550511653,-1.21480535351536,1,James Cook University Hospital
+Northumbria Specialist Emergency Care Hospital HASU,Cramlington,England,55.0740891432743,-1.569492240417,0,Royal Victoria Infirmary
+Royal Victoria Infirmary,Newcastle,England,54.9795752730747,-1.61890788086078,1,Royal Victoria Infirmary
+Sunderland Royal Hospital,Sunderland,England,54.9030632819762,-1.41101814882026,0,Royal Victoria Infirmary
+University Hospital of North Durham,North Durham,England,54.7884971809303,-1.59383413272453,0,Royal Victoria Infirmary
+University Hospitals of North Tees and Hartlepool,Stockton-on-Tees,England,54.5828567013516,-1.34758073574816,0,James Cook University Hospital
+Leighton Hospital,Crewe,England,53.1176851365896,-2.4758630655142,0,Royal Stoke University Hospital
+New Cross Hospital,Wolverhampton,England,52.5997224486091,-2.09555502091003,0,Royal Stoke University Hospital
+Princess Royal Hospital Telford,Telford,England,52.7121067752855,-2.51149065773073,0,Royal Stoke University Hospital
+Royal Stoke University Hospital,Stoke,England,53.0040206722322,-2.21487229427689,1,Royal Stoke University Hospital
+Russells Hall Hospital,Dudley,England,52.5029438515581,-2.11851753607567,0,Queen Elizabeth Hospital Edgbaston
+Doncaster Royal Infirmary,Doncaster,England,53.5307506320135,-1.109226278202,0,Royal Hallamshire Hospital
+Royal Hallamshire Hospital,Sheffield,England,53.3783547730104,-1.49333119170473,1,Royal Hallamshire Hospital
+Eastbourne District General Hospital,Eastbourne,England,50.7869685865215,0.271107518854703,0,Royal Sussex County Hospital
+Royal Sussex County Hospital,Brighton,England,50.8194683143702,-0.118176639143772,1,Royal Sussex County Hospital
+St Richards Hospital,Chichester,England,50.8435534715906,-0.768026899069288,0,Southampton General Hospital
+Worthing Hospital,Worthing,England,50.8166912953448,-0.363429195321681,0,Royal Sussex County Hospital
+Derriford Hospital,Plymouth,England,50.4167199488232,-4.11368447542683,1,Derriford Hospital
+North Devon District Hospital,Barnstaple,England,51.092168764225,-4.05043137675056,0,Derriford Hospital
+Royal Cornwall Hospital,Truro,England,50.2665574865421,-5.09426260732006,0,Derriford Hospital
+Royal Devon and Exeter Hospital,Exeter,England,50.7167028363024,-3.50667977701006,0,Derriford Hospital
+Torbay Hospital,Torbay,England,50.4823161140488,-3.55380386180876,0,Derriford Hospital
+Dorset County Hospital,Dorchester,England,50.7129404196835,-2.44693621226397,0,Southampton General Hospital
+Queen Alexandra Hospital Portsmouth,Portsmouth,England,50.8502973944385,-1.06993179364148,0,Southampton General Hospital
+Royal Hampshire County Hospital,Winchester,England,51.061706404773,-1.32917014128962,0,Southampton General Hospital
+Southampton General Hospital,Southampton,England,50.9330193381314,-1.43510397517124,1,Southampton General Hospital
+St Mary's Hospital Newport,Newport,England,50.7108429611941,-1.30132993714197,0,Southampton General Hospital
+University Hospitals Dorset Stroke Service,Bournemouth,England,50.7474817307173,-1.82051953842013,0,Southampton General Hospital
+Hereford County Hospital,Hereford,England,52.0570128114409,-2.70570882496915,0,Queen Elizabeth Hospital Edgbaston
+Midland Metropolitan University Hospital (MMUH) - Acute Stroke Services,Smethwick,England,52.4908435581616,-1.9498965292101,0,Queen Elizabeth Hospital Edgbaston
+Queen Elizabeth Hospital Edgbaston,Birmingham,England,52.4531832173322,-1.93847612191795,1,Queen Elizabeth Hospital Edgbaston
+University Hospital Coventry,Coventry,England,52.4212107828131,-1.43840317011227,1,University Hospital Coventry
+Worcestershire Royal Hospital,Worcester,England,52.1911930883414,-2.18115804912882,0,Queen Elizabeth Hospital Edgbaston
+Bristol and Weston SU,North Bristol,England,51.4972699039325,-2.59296208417566,1,Bristol and Weston SU
+Cheltenham & Gloucester Hospitals,Cheltenham,England,51.8932409415323,-2.07150412304659,0,Bristol and Weston SU
+Great Western Hospital Swindon,Swindon,England,51.5385283507338,-1.72720009478242,0,John Radcliffe Hospital
+Musgrove Park Hospital,Taunton,England,51.0119621290158,-3.11964974241082,0,Bristol and Weston SU
+Royal United Hospital Bath,Bath,England,51.3916652420134,-2.3912177824531,0,Bristol and Weston SU
+Salisbury District Hospital,Salisbury,England,51.0439462771413,-1.78982253494109,0,Southampton General Hospital
+University Hospitals Bristol Inpatient Team,BRI,England,51.4591542444144,-2.59478517229319,0,
+Yeovil District Hospital,Yeovil,England,50.9448427748345,-2.63471222540145,0,Bristol and Weston SU
+Bradford and Airedale SU,Bradford,England,53.8059804130318,-1.79469661753354,0,Leeds General Infirmary
+Calderdale Royal Hospital,Halifax,England,53.7048212106392,-1.85750856103884,0,Leeds General Infirmary
+Leeds General Infirmary,Leeds,England,53.8014451910239,-1.55174354469066,1,Leeds General Infirmary
+Pinderfields Hospital,Wakefield,England,53.6924180571396,-1.48855528596908,0,Leeds General Infirmary
+Bronglais Hospital,Aberystwyth,Wales,52.4160678421817,-4.07157747719359,0,Bristol and Weston SU
+Glan Clwyd District General Hospital,Rhyl,Wales,53.2717550491881,-3.49634519469325,0,University Hospital Aintree
+Grange University Hospital,Newport,Wales,51.6462884019269,-2.99633138621035,0,Bristol and Weston SU
+Maelor Hospital,Wrexham,Wales,53.0461733909502,-3.01018020325524,0,University Hospital Aintree
+Morriston Hospital,Swansea,Wales,51.6846518900639,-3.93525244105766,0,Bristol and Weston SU
+Prince Philip Hospital,Llanelli,Wales,51.6916123753968,-4.13597414237787,0,Bristol and Weston SU
+Royal Glamorgan,Ynysmaerdy,Wales,51.5482840050342,-3.39139093110745,0,University Hospital of Wales
+University Hospital of Wales,Cardiff,Wales,51.5067643318912,-3.18936031675543,1,University Hospital of Wales
+West Wales General,Carmarthen,Wales,51.8675241877699,-4.28472260396951,0,Bristol and Weston SU
+Withybush General Hospital,Haverfordwest,Wales,51.8127155501321,-4.96507236336433,0,Bristol and Weston SU
+Ysbyty Gwynedd,Bangor,Wales,53.2090195511646,-4.15982510460998,0,University Hospital Aintree
+Medway Maritime Hospital,Gillingham,England,51.3798619273707,0.542061733588743,0,
+Royal Liverpool University Hospital,Liverpool,England,53.4095061521331,-2.96480871412513,0,University Hospital Aintree
+Sandwell District Hospital,West Bromwich,England,52.5273565194392,-1.98788440403735,0,Queen Elizabeth Hospital Edgbaston
+Warwick Hospital,Warwick,England,52.2900769531026,-1.58347787164848,0,

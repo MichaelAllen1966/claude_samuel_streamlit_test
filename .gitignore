@@ -47,3 +47,6 @@ WIP/
 # Ignore insync files
 *.insyncdl
 
+
+# Aggregated, non-patient data used by the app (see data_processing/)
+!streamlit_data/*.csv
