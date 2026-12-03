@@ -432,10 +432,13 @@ st.header("Funnel plot: are differences more than chance?")
 st.markdown(
     "Each team's rate is plotted against its number of patients, around the "
     f"{NATIONAL} rate. Small teams vary more by chance, so the limits are wider "
-    "on the left. Stroke teams differ for many reasons besides chance, so by "
-    "default the limits are widened to allow for this typical variation between "
-    "teams (overdispersion). Teams outside the 99.8% limits are then unusual even "
-    "allowing for it. Differences in patient mix are not accounted for."
+    "on the left. **Overdispersion** is when teams' rates vary more than chance "
+    "alone would produce, because real differences between teams (such as how "
+    "services are organised, or the patients they serve) add to random variation. "
+    "By default the limits are widened to allow for this typical variation, "
+    "estimated from the spread of all teams' rates. Teams outside the 99.8% limits "
+    "are then unusual even allowing for it. Differences in patient mix are not "
+    "accounted for."
 )
 c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
 rate_col = c1.selectbox("Rate", list(FUNNEL_RATES), format_func=LABEL.get)
