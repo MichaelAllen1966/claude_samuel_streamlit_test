@@ -322,19 +322,9 @@ st.header("What would the patient outcomes be?")
 treat_time = onset_to_scan + o_info["scan_to_thrombolysis_assumed_minutes"]
 p_untreated = outcome_probabilities(outcome_model, o_info, patient, treated=False)
 p_treated = outcome_probabilities(outcome_model, o_info, patient, treated=True)
-
-
-def expected_outcome(p_thrombolysis):
-    """Expected outcome at a team: treated with its probability of thrombolysis,
-    untreated otherwise."""
-    return p_thrombolysis * p_treated + (1 - p_thrombolysis) * p_untreated
-
-
+# Outcome without thrombolysis, and if thrombolysis is given
 rows = {"No thrombolysis": p_untreated,
-        f"Thrombolysis at {treat_time:.0f} minutes": p_treated,
-        "Benchmark teams (expected)": expected_outcome(probs[is_bench].mean())}
-for team in highlighted:
-    rows[f"Team {team} (expected)"] = expected_outcome(probs[team])
+        f"Thrombolysis at {treat_time:.0f} minutes": p_treated}
 outcomes = (pd.DataFrame(rows, index=OUTCOME_SHORT).T.reset_index()
             .melt(id_vars="index", var_name="outcome", value_name="probability")
             .rename(columns={"index": "scenario"}))
@@ -355,20 +345,16 @@ outcome_chart = alt.Chart(outcomes).mark_bar().encode(
     outcome_order=f"indexof({json.dumps(OUTCOME_SHORT)}, datum.outcome)"
 ).properties(height=alt.Step(40))   # Fixed height per row, so labels are readable
 st.altair_chart(outcome_chart, width="stretch")
+scan_to_needle = o_info["scan_to_thrombolysis_assumed_minutes"]
 st.markdown(
     f"Independent at discharge: **{p_untreated[0]:.0%}** without thrombolysis and "
-    f"**{p_treated[0]:.0%}** with thrombolysis at {treat_time:.0f} minutes after onset. "
+    f"**{p_treated[0]:.0%}** if thrombolysis is given. "
     f"Death: {p_untreated[2]:.0%} and {p_treated[2]:.0%}."
 )
-st.info(
-    "These outcomes come from a second model, trained on patients who did not "
-    "have thrombectomy and whose disability at discharge was recorded. Treatment "
-    "was not randomised: doctors chose who to treat, so differences between "
-    "outcomes with and without thrombolysis are associations in routine data, "
-    "not the effect of thrombolysis. Thrombolysis is assumed to be given "
-    f"{o_info['scan_to_thrombolysis_assumed_minutes']} minutes after the scan. "
-    "'Expected' outcomes weight treated and untreated outcomes by each team's "
-    "probability of giving thrombolysis.", icon=":material/info:")
+st.caption(
+    f"It is assumed that thrombolysis is given {scan_to_needle} minutes after the "
+    f"scan: {treat_time:.0f} minutes after stroke onset for this patient."
+)
 
 # --- About the models ---------------------------------------------------------------
 with st.expander("About the models"):
@@ -386,7 +372,8 @@ with st.expander("About the models"):
 - Discrimination (AUC): independent {op['auc_0']:.3f}, dependent {op['auc_1']:.3f}, dead {op['auc_2']:.3f}.
 
 **Limitations**
-- The models describe what teams *did* in 2020 to 2025, not what they *should* do.
+- The thrombolysis model describes what teams *did* in {t_info['cohort_years'][0]} to
+  {t_info['cohort_years'][1]}, not what they *should* do.
 - Teams' decisions may depend on information not in the model, such as
   contraindications, imaging findings or patient wishes.
 - Discharge disability is an early outcome, not the 90-day outcome used in trials.
