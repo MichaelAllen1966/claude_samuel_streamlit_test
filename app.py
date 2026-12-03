@@ -37,6 +37,11 @@ pages = [
         icon=":material/compare_arrows:",
     ),
     st.Page(
+        "app_pages/treatment_outcomes.py",
+        title="Outcomes after treatment",
+        icon=":material/healing:",
+    ),
+    st.Page(
         "app_pages/pathway_improvements.py",
         title="Pathway improvements",
         icon=":material/timeline:",
@@ -45,11 +50,6 @@ pages = [
         "app_pages/health_economics.py",
         title="Health economics",
         icon=":material/payments:",
-    ),
-    st.Page(
-        "app_pages/treatment_outcomes.py",
-        title="Outcomes after treatment",
-        icon=":material/healing:",
     ),
 ]
 
