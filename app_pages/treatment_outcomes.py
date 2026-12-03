@@ -2,8 +2,8 @@
 
 For a patient whose details are set in the sidebar, shows the predicted
 discharge outcome (independent, dependent or dead) with no treatment,
-thrombolysis only, thrombectomy only, or both, and how the predicted outcome
-changes with time to treatment.
+thrombolysis only, thrombectomy only, or both, with treatment given at the
+times set in the sidebar.
 
 Uses only the model files in streamlit_data/treatment_outcomes/, made by
 notebooks/03_treatment_outcome_model.ipynb. No patient-level data is used.
@@ -21,16 +21,13 @@ import xgboost as xgb
 
 from app_utils.treatment_outcome_model import (
     LAST_THROMBECTOMY_BAND, LAST_THROMBOLYSIS_BAND, align_times, band_label, band_start,
-    predict_banded, time_curves)
+    predict_banded)
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "treatment_outcomes"
 
 # Outcome groups: independent, dependent, dead (Okabe-Ito palette, as on the
 # Thrombolysis decisions page)
 OUTCOME_COLOURS = ["#009E73", "#E69F00", "#555555"]
-# Treatments (Okabe-Ito palette, colour-blind-safe)
-TREATMENT_COLOURS = {"Thrombolysis only": "#E69F00", "Thrombectomy only": "#0072B2",
-                     "Both": "#009E73"}
 
 MRS_LABELS = {0: "0: no symptoms", 1: "1: no significant disability",
               2: "2: slight disability", 3: "3: moderate disability",
@@ -53,16 +50,6 @@ def load_model():
     booster = xgb.Booster()
     booster.load_model(str(DATA_DIR / "treatment_outcome_model.json"))
     return booster, info
-
-
-@st.cache_data(show_spinner=False)
-def cached_curves(patient_items, ivt_band_for_both, allow_mt):
-    """Time curves for one patient. Cached because each curve needs many
-    predictions, and the patient (passed as a hashable tuple) often stays the
-    same while the user changes other settings."""
-    booster, info = load_model()
-    return time_curves(booster, info, dict(patient_items), FIRST_IVT_BAND, ivt_band_for_both,
-                       allow_thrombectomy=allow_mt, first_mt_band=FIRST_MT_BAND)
 
 
 def age_label(age):
@@ -214,40 +201,6 @@ if both_mt_band is not None and both_mt_band != mt_band:
                "thrombolysis.")
 with st.expander("Show as a table"):
     st.dataframe(table.round(1), width="stretch")
-
-# --- Effect of timing ---------------------------------------------------------------------
-st.header("How do outcomes change with time to treatment?")
-outcome_shown = st.radio("Outcome", OUTCOMES, horizontal=True, key="to_curve_outcome")
-curves = cached_curves(tuple(sorted(patient.items())), ivt_band, mt_possible)
-curves = curves.assign(percent=100 * curves[outcome_shown],
-                       band_end=curves["band_start"] + 30)
-curves["treatment"] = curves["treatment"].replace(
-    {"Both": f"Both (thrombolysis {band_label(ivt_band)})"})
-domain = [t for t in curves["treatment"].unique()]
-colours = [TREATMENT_COLOURS[t.split(" (")[0]] for t in domain]
-none_pct = 100 * scenarios["No treatment"][OUTCOMES.index(outcome_shown)]
-
-# One flat line per 30-minute band, so the chart shows the bands used
-bands = alt.Chart(curves).mark_rule(strokeWidth=4).encode(
-    x=alt.X("band_start:Q", title="Time of treatment (minutes after onset; for "
-                                  "'Both', time of thrombectomy)",
-            scale=alt.Scale(domain=[0, 720]),
-            axis=alt.Axis(values=list(range(0, 721, 60)))),   # Hourly ticks
-    x2="band_end:Q",
-    y=alt.Y("percent:Q", title=f"{outcome_shown} (%)", scale=alt.Scale(domain=[0, 100]),
-            axis=alt.Axis(values=list(range(0, 101, 20)))),
-    color=alt.Color("treatment:N", title=None, scale=alt.Scale(domain=domain, range=colours),
-                    legend=alt.Legend(orient="bottom", labelLimit=400)),
-    tooltip=[alt.Tooltip("treatment:N", title="Treatment"),
-             alt.Tooltip("band:N", title="Time band"),
-             alt.Tooltip("percent:Q", title="Probability (%)", format=".1f")],
-)
-no_treatment = alt.Chart(pd.DataFrame({"y": [none_pct]})).mark_rule(
-    strokeDash=[6, 4], color="#8c8c8c").encode(y="y:Q")
-st.altair_chart((no_treatment + bands).properties(height=380), width="stretch")
-st.caption(f"Each line shows the average prediction over a 30-minute band of treatment "
-           f"time. Dashed line: no treatment ({none_pct:.0f}%). Thrombolysis is shown up "
-           f"to 4.5 hours after onset and thrombectomy up to 12 hours.")
 
 # --- About the model --------------------------------------------------------------------------
 with st.expander("About the model"):
