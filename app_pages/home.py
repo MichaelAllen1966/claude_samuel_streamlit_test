@@ -44,7 +44,7 @@ for row_start in range(0, len(PAGES), 2):
     for column, (script, title, icon, description, available) in zip(
             columns, PAGES[row_start:row_start + 2]):
         with column.container(border=True):
-            st.page_link(script, label=title, icon=icon)
+            st.page_link(script, label=f"**{title}**", icon=icon)   # Bold title
             st.markdown(description if available else f"*Coming soon.* {description}")
 
 st.subheader("About the data")

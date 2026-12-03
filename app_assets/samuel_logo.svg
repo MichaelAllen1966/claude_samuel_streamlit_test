@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80">
-  <!-- SAMueL-3 logo: a brain with a blocked artery (clot), with the SAMueL wordmark -->
+  <!-- SAMueL-3 logo: a brain, with the SAMueL wordmark -->
   <g transform="translate(2 4)">
     <rect x="0" y="0" width="72" height="72" rx="16" fill="#1f4e79"/>
     <!-- Brain outline (side view) -->
@@ -16,12 +16,6 @@
     </g>
     <!-- Brainstem -->
     <path d="M42 49 C43 54 44 58 47 62" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-    <!-- Artery: flowing up to the clot, then faded beyond it (blocked) -->
-    <path d="M45 58 C42 50 38 46 34 41" fill="none" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M30 37 C27 33 24 31 20 30" fill="none" stroke="#ff6b6b" stroke-width="2.6"
-          stroke-linecap="round" stroke-opacity="0.35" stroke-dasharray="2 3"/>
-    <!-- Clot -->
-    <circle cx="32" cy="39" r="5" fill="#e63946" stroke="#ffffff" stroke-width="1.5"/>
   </g>
   <text x="88" y="55" font-family="Helvetica, Arial, sans-serif" font-size="42"
         font-weight="700" fill="#1f4e79">SAM<tspan fill="#4fc3a1">ue</tspan>L</text>
