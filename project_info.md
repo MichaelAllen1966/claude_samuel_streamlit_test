@@ -23,6 +23,10 @@ You may use, and publish the streamlit_data directory. This will be aggregated d
 
 You may add, commit, push and merge changes to Git and GitHub. Always check no individual patient data is added to Git or GitHub. 
 
+## Code comments
+
+All Python code must be commented. Comments explain *why* the code does what it does (the reasoning, assumptions and decisions behind it), not just *what* each line does. For example, explain why a value is suppressed, why a denominator excludes missing values, or why a statistical method was chosen, rather than restating the code. Every module and function should also have a docstring saying what it is for. Keep comments up to date when the code changes.
+
 ## Main pages
 
 There will be four main pages:

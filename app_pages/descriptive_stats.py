@@ -375,12 +375,12 @@ st.markdown(
 
 # --- Selection ---------------------------------------------------------------
 st.header("Select stroke team data")
-st.markdown("Select teams using the drop-down list, or by clicking on teams on the map.")
 
 col_years, col_toggle = st.columns([3, 1], vertical_alignment="bottom")
 years = col_years.multiselect("Select year(s)", all_years, default=[all_years[0]])
 limit_4hrs = col_toggle.toggle("Limit to arrival within 4 hours")
-st.multiselect("Select team(s)", group_options, key="selected_groups")
+st.multiselect("Select team(s): choose from the drop-down list, or click teams on the map",
+               group_options, key="selected_groups")
 
 # Filter to the chosen subset; the map and figures use the first selected year
 subset = "arrive_4hrs" if limit_4hrs else "all"
@@ -495,6 +495,31 @@ st.caption(
     f"team{'' if below == 1 else 's'} below the 99.8% limits, "
     f"out of {int(counts.sum())} teams. {adjustment} Selected teams are outlined "
     f"and labelled."
+)
+
+# Footnote explaining overdispersion and how the limits are adjusted, with references
+st.caption(
+    "**About overdispersion.** Funnel plot limits assume every team has the same "
+    "underlying rate, so that differences between teams are due to chance alone. In "
+    "practice, stroke teams differ in ways the plot does not adjust for, such as "
+    "patient mix, how services are organised, and local recording practice. Their "
+    "rates are therefore more spread out than chance predicts (overdispersion), and "
+    "with chance-only limits many teams fall outside them. The overdispersion factor "
+    "φ compares the observed spread with the spread expected from chance: φ = 1 "
+    "means chance alone, and larger values mean more spread.\n\n"
+    "Following Spiegelhalter (2005), φ is estimated from the teams' z-scores after "
+    "winsorising (pulling in) the most extreme 10% at each end, so that genuinely "
+    "unusual teams do not inflate it. The resulting between-team variance τ² is "
+    "added to each team's chance variance (an additive random-effects model), so "
+    "the limits are: national rate ± z × √(p(1 − p)/n + τ²), with z = 1.96 for 95% "
+    "and 3.09 for 99.8% limits. This widens the limits most for large teams, whose "
+    "chance variation is small. A team outside these limits is unusual compared "
+    "with the typical variation between teams, not just compared with chance.\n\n"
+    "References: Spiegelhalter DJ. Funnel plots for comparing institutional "
+    "performance. *Statistics in Medicine* 2005;24:1185–1202 "
+    "(https://doi.org/10.1002/sim.1970). Spiegelhalter DJ. Handling "
+    "over-dispersion of performance indicators. *Quality and Safety in Health "
+    "Care* 2005;14:347–351 (https://doi.org/10.1136/qshc.2005.013755)."
 )
 
 # --- One feature over time -----------------------------------------------------
