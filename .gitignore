@@ -50,3 +50,6 @@ WIP/
 
 # Aggregated, non-patient data used by the app (see data_processing/)
 !streamlit_data/*.csv
+
+# Package list for Streamlit Community Cloud
+!requirements.txt

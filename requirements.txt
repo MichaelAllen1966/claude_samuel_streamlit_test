@@ -1,0 +1,7 @@
+# Packages needed by the deployed Streamlit app (Streamlit Community Cloud).
+# Python 3.12 is set in the app's Advanced settings on Community Cloud.
+# The full local analysis environment is in env.yml.
+streamlit==1.67.0
+pandas==3.1.2
+pydeck==0.9.3
+altair==6.3.0
