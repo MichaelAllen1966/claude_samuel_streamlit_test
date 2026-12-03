@@ -6,7 +6,20 @@ The page links use st.page_link with the same script paths as in app.py, so
 they always point to the pages registered in the navigation.
 """
 
+import json
+from pathlib import Path
+
 import streamlit as st
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data"
+
+
+def model_years(info_file):
+    """'first to last' years of the data a model was trained on, read from its
+    information file so the home page stays right when a model is retrained."""
+    years = json.loads((DATA_DIR / info_file).read_text())["cohort_years"]
+    return f"{years[0]} to {years[-1]}"
+
 
 # (script, title, icon, description, available yet?)
 PAGES = [
@@ -17,12 +30,15 @@ PAGES = [
     ("app_pages/thrombolysis_decisions.py", "Thrombolysis decisions",
      ":material/compare_arrows:",
      "See how likely each stroke team would be to give thrombolysis to the same "
-     "patient, using a machine learning model of 2024 to 2025 decisions, with the "
+     "patient, using a machine learning model of "
+     f"{model_years('thrombolysis/thrombolysis_model_info.json')} decisions, with the "
      "patient's predicted outcome with and without thrombolysis.", True),
     ("app_pages/treatment_outcomes.py", "Outcomes after treatment", ":material/healing:",
      "See a patient's likely discharge outcome with no treatment, thrombolysis, "
      "thrombectomy, or both, and how it changes with time to treatment, using a "
-     "machine learning model of 2024 to 2025 admissions.", True),
+     "machine learning model of "
+     f"{model_years('treatment_outcomes/treatment_outcome_model_info.json')} admissions.",
+     True),
     ("app_pages/pathway_improvements.py", "Pathway improvements", ":material/timeline:",
      "Explore how faster and more consistent stroke pathways could change "
      "thrombolysis use and outcomes.", False),
