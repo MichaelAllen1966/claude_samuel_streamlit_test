@@ -36,8 +36,7 @@ MRS_LABELS = {0: "0: no symptoms", 1: "1: no significant disability",
 # Ages are stored as the midpoint of 5-year bands, as in the audit data
 AGE_BANDS = [37.5, 42.5, 47.5, 52.5, 57.5, 62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5]
 # Toggles need True/False; the prototypes store 0/1
-TOGGLES = ["precise_onset_known", "onset_during_sleep", "afib_anticoagulant",
-           "atrial_fibrillation"]
+TOGGLES = ["afib_anticoagulant", "atrial_fibrillation"]
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +60,8 @@ def age_label(age):
 booster, info = load_model()
 OUTCOMES = info["outcomes"]
 # Prototypes that differ only in arrival time are not offered: arrival and scan
-# times here follow from the treatment times set in the sidebar
+# times here follow from the treatment times set in the sidebar. (Prototypes that
+# differ only in onset-time precision, not a model input, are left out by notebook 03.)
 PROTOTYPES = {name: p for name, p in rename_prototypes(info["prototypes"]).items()
               if "Late arrival" not in name}
 SCAN_TO_IVT = info["assumed_minutes"]["scan_to_thrombolysis"]
@@ -124,9 +124,6 @@ with st.sidebar:
     st.selectbox("Age (years)", AGE_BANDS, format_func=age_label, key="to_age")
     st.selectbox("Ethnicity", info["ethnicities"], key="to_ethnicity",
                  format_func=lambda e: "Other or not known" if e == "Other/NK" else e)
-    st.toggle("Onset time known precisely", key="to_precise_onset_known",
-              help="Off: the onset time is a best estimate.")
-    st.toggle("Stroke began during sleep", key="to_onset_during_sleep")
     st.toggle("Atrial fibrillation", key="to_atrial_fibrillation")
     st.toggle("Taking anticoagulants for atrial fibrillation", key="to_afib_anticoagulant")
 
@@ -164,6 +161,14 @@ st.caption(
 
 # --- Outcomes under each treatment ------------------------------------------------------
 st.header("What would the patient outcomes likely be?")
+# Thrombolysis after thrombectomy hardly ever happens in the data, so the model
+# cannot say what it would mean: warn, and use the nearest scenario it knows
+if mt_band is not None and ivt_band > mt_band:
+    st.warning(
+        "Thrombolysis is set later than thrombectomy. This is outside the model's "
+        "competence: it was trained on patients whose thrombectomy, if given, was at "
+        "or after thrombolysis. For *both*, thrombectomy is shown at the thrombolysis "
+        f"time ({band_label(ivt_band)}).", icon=":material/warning:")
 scenarios = {"No treatment": predict_banded(booster, info, patient)}
 if ivt_band is not None:
     scenarios[f"Thrombolysis only ({band_label(ivt_band)})"] = predict_banded(
@@ -199,9 +204,6 @@ st.altair_chart(outcome_chart, width="stretch")
 summary = "; ".join(f"{name.split(' (')[0].lower()} **{row.iloc[0]:.0f}%**"
                     for name, row in table.iterrows())
 st.markdown(f"Probability of being independent (mRS 0-2) at discharge: {summary}.")
-if both_mt_band is not None and both_mt_band != mt_band:
-    st.caption("For *both*, thrombectomy has been moved so that it is not before "
-               "thrombolysis.")
 with st.expander("Show as a table"):
     st.dataframe(table.round(1), width="stretch")
 
