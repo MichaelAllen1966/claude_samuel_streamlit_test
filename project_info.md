@@ -66,4 +66,9 @@ Scripts in `data_processing/` read patient-level data from `data/` and write agg
 
 ## Descriptive statistics page
 
-`app_pages/descriptive_stats.py` reads only the two `streamlit_data/` files above. Features: year and team selection, "limit to arrival within 4 hours" toggle, a pydeck map of teams (hover for details; click to add/remove a team; scroll-zoom disabled so the page scrolls), results table with CSV download, one feature over time (Altair line chart), and relation between two features across teams (Altair scatter, selected teams highlighted).
+`app_pages/descriptive_stats.py` reads only the two `streamlit_data/` files. Labels, formats, sections and plain-language definitions of every statistic live in `app_utils/descriptive_stats_definitions.py` (single source for the page, its definitions and the downloadable data dictionary; update it when adding a statistic).
+
+- Selection: years, teams, "limit to arrival within 4 hours" toggle, and a pydeck map of teams (hover for details; click to add/remove a team; scroll-zoom disabled).
+- Results: tabs for Headline (11 key measures) and each section. All England & Wales is always shown as a reference column. Medians shown with IQR in one cell. "<10" = withheld (fewer than 10 patients, from the `suppressed` column); "–" = not recorded. Definitions under each table.
+- Downloads: selected teams/years (all statistics, raw values), all teams and years, and a data dictionary.
+- Figures: strip plots of all teams for chosen measures (selected teams in red, national value as dashed line); funnel plots for thrombolysis/thrombectomy rates with 95% and 99.8% control limits, by default widened for overdispersion using Spiegelhalter (2005) additive random effects with z-scores winsorised at 10% (toggle to switch off; no case-mix adjustment); one feature over time; relation between two features with an optional OLS regression line, 95% confidence band, and slope (95% CI), r, R² and p across teams (scipy).

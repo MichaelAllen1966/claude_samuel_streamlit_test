@@ -26,11 +26,14 @@ Outputs (streamlit_data/):
                     stroke team (see group_type).
         Times are medians in minutes; other statistics are means, with
         percentages on a 0-100 scale.
+        suppressed  Semicolon-separated names of statistics withheld in this
+                    row because they are based on fewer than MIN_N patients.
+                    Withheld values are blank; other blanks were not recorded.
     stroke_team_locations.csv   One row per stroke team in the data: location,
         country and thrombectomy role (no patient data).
 
-Disclosure control: every statistic is suppressed (set to missing) if it is
-calculated from fewer than MIN_N patients. Output rows are groups of
+Disclosure control: every statistic is suppressed (set to missing, and listed
+in the "suppressed" column) if it is calculated from fewer than MIN_N patients. Output rows are groups of
 patients, never individuals.
 """
 
@@ -47,6 +50,7 @@ STATS_FILE = OUTPUT_DIR / "descriptive_stats.csv"
 LOCATIONS_FILE = OUTPUT_DIR / "stroke_team_locations.csv"
 
 MIN_N = 10  # Suppress any statistic based on fewer patients than this
+SUPPRESSED = "suppressed"  # Marker for withheld values, before they are blanked
 NATIONAL = "All England & Wales"
 FOUR_HOURS = 240  # minutes
 AGE_80_PLUS = 80  # Age is recorded as 5-year band midpoints (82.5 = 80-84)
@@ -59,22 +63,35 @@ ID_COLUMNS = ["subset", "year", "group_type", "group", "country"]
 # Small-number-safe summary functions
 # ---------------------------------------------------------------------------
 
+def _summary(values, func):
+    """Apply func to non-missing values: missing if there are none,
+    SUPPRESSED if there are fewer than MIN_N."""
+    values = values.dropna()
+    if len(values) == 0:
+        return np.nan
+    if len(values) < MIN_N:
+        return SUPPRESSED
+    return func(values)
+
+
 def pct(values):
     """Percentage of 1s in a 0/1 series, ignoring missing values."""
-    values = values.dropna()
-    return 100 * values.mean() if len(values) >= MIN_N else np.nan
+    return _summary(values, lambda v: 100 * v.mean())
 
 
 def mean(values):
     """Mean, ignoring missing values."""
-    values = values.dropna()
-    return values.mean() if len(values) >= MIN_N else np.nan
+    return _summary(values, lambda v: v.mean())
 
 
 def quantile(values, q):
     """Quantile (e.g. 0.5 = median), ignoring missing values."""
-    values = values.dropna()
-    return values.quantile(q) if len(values) >= MIN_N else np.nan
+    return _summary(values, lambda v: v.quantile(q))
+
+
+def count(n):
+    """A count of patients, suppressed if below MIN_N."""
+    return n if n >= MIN_N else SUPPRESSED
 
 
 def median(values):
@@ -140,7 +157,8 @@ def summarise(g):
     mt = g[g["thrombectomy"] == 1]
 
     return {
-        "admissions": n if n >= MIN_N else np.nan,
+        "admissions": count(n),
+        "n_infarction": count(len(infarction)),  # Denominator for funnel plots
 
         # Patient characteristics
         "mean_age": mean(g["age"]),
@@ -204,6 +222,15 @@ def summarise(g):
     }
 
 
+def blank_suppressed(stats):
+    """Replace SUPPRESSED markers with missing values, and list them."""
+    suppressed = [k for k, v in stats.items() if isinstance(v, str) and v == SUPPRESSED]
+    for k in suppressed:
+        stats[k] = np.nan
+    stats["suppressed"] = ";".join(suppressed)
+    return stats
+
+
 def patient_groups(df):
     """Yield (group_type, group, country, admissions) for one year."""
     yield "national", NATIONAL, None, df
@@ -225,7 +252,7 @@ def build_rows(df, subset):
             rows.append({"subset": subset, "year": year_label,
                          "group_type": group_type, "group": group,
                          "country": country,
-                         **summarise(d)})
+                         **blank_suppressed(summarise(d))})
     return rows
 
 
@@ -240,7 +267,7 @@ def build_table(df):
         rows.extend(build_rows(df_subset, subset))
 
     table = pd.DataFrame(rows)
-    stat_columns = [c for c in table.columns if c not in ID_COLUMNS]
+    stat_columns = [c for c in table.columns if c not in ID_COLUMNS + ["suppressed"]]
     table[stat_columns] = table[stat_columns].round(1)
     return table
 
@@ -253,7 +280,8 @@ def check_no_patient_data(table, patient_columns):
     """Stop if the output could contain individual patient data."""
     assert not table.duplicated(["subset", "year", "group"]).any(), \
         "Duplicate groups"
-    assert (table["admissions"].dropna() >= MIN_N).all(), "Group below MIN_N"
+    for col in ["admissions", "n_infarction"]:
+        assert (table[col].dropna() >= MIN_N).all(), f"{col} below MIN_N"
     leaked = (set(patient_columns) - set(ID_COLUMNS)) & set(table.columns)
     assert not leaked, f"Patient-level columns in output: {leaked}"
 
