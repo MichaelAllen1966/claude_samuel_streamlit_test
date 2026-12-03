@@ -26,6 +26,8 @@ PAGES = [
      "thrombolysis use and outcomes.", False),
     ("app_pages/health_economics.py", "Health economics", ":material/payments:",
      "Estimate the health and cost consequences of changes to stroke care.", False),
+    ("app_pages/treatment_outcomes.py", "Outcomes after treatment", ":material/healing:",
+     "See likely outcomes for a patient after thrombolysis and/or thrombectomy.", False),
 ]
 
 st.image(str(ASSETS / "samuel_banner.svg"), width=420)

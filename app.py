@@ -46,6 +46,11 @@ pages = [
         title="Health economics",
         icon=":material/payments:",
     ),
+    st.Page(
+        "app_pages/treatment_outcomes.py",
+        title="Outcomes after treatment",
+        icon=":material/healing:",
+    ),
 ]
 
 # Build the sidebar navigation and run whichever page is selected
