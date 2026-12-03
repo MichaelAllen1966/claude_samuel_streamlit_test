@@ -43,9 +43,17 @@ TOGGLES = ["afib_anticoagulant", "atrial_fibrillation"]
 # Model
 # ---------------------------------------------------------------------------
 
+def model_files_version():
+    """Modification times of the model files. Passed to the cached loader, so the
+    model is reloaded whenever the files change: st.cache_resource would otherwise
+    keep serving the old model after a retrained one is deployed."""
+    return tuple((DATA_DIR / name).stat().st_mtime_ns for name in (
+        "treatment_outcome_model.json", "treatment_outcome_model_info.json"))
+
+
 @st.cache_resource
-def load_model():
-    """Load the model and its information file once per server."""
+def load_model(files_version):
+    """Load the model and its information file once per server and model version."""
     info = json.loads((DATA_DIR / "treatment_outcome_model_info.json").read_text())
     booster = xgb.Booster()
     booster.load_model(str(DATA_DIR / "treatment_outcome_model.json"))
@@ -57,7 +65,7 @@ def age_label(age):
     return f"{age - 2.5:.0f} to {age + 1.5:.0f}" if age < 92 else "90 or over"
 
 
-booster, info = load_model()
+booster, info = load_model(model_files_version())
 OUTCOMES = info["outcomes"]
 # Prototypes that differ only in arrival time are not offered: arrival and scan
 # times here follow from the treatment times set in the sidebar. (Prototypes that
@@ -137,7 +145,11 @@ both_mt_band = max(mt_band, ivt_band) if mt_band is not None else None
 # 15 minutes before it), so 'no treatment' is the same patient as 'thrombolysis'.
 # Arrival-to-scan time comes from the prototype. Treated scenarios are aligned
 # in the same way inside the model code (align_times).
-patient = {f: float(st.session_state[f"to_{f}"]) for f in info["patient_features"]}
+# A setting missing from session state (for example, a model input added after
+# the page was opened) falls back to the default prototype instead of failing
+_default = PROTOTYPES[DEFAULT_PROTOTYPE]
+patient = {f: float(st.session_state.get(f"to_{f}", _default.get(f, 0)))
+           for f in info["patient_features"]}
 patient["ethnicity"] = st.session_state["to_ethnicity"]
 patient = align_times(patient, ivt_band + 15, None, info["assumed_minutes"])
 

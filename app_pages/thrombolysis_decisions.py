@@ -41,10 +41,19 @@ FOUR_HOURS = 240  # minutes; the model was trained on onset-to-scan of 4 hours o
 # Models and data
 # ---------------------------------------------------------------------------
 
+def model_files_version():
+    """Modification times of the model files. Passed to the cached loader, so the
+    model is reloaded whenever the files change: st.cache_resource would otherwise
+    keep serving the old model after a retrained one is deployed."""
+    return tuple((DATA_DIR / name).stat().st_mtime_ns for name in (
+        "thrombolysis_model.json", "thrombolysis_model_info.json",
+        "outcome_model.json", "outcome_model_info.json"))
+
+
 @st.cache_resource
-def load_models():
-    """Load both models and their information files once per server, as they
-    are read-only and shared by every user."""
+def load_models(files_version):
+    """Load both models and their information files once per server and model
+    version, as they are read-only and shared by every user."""
     thrombolysis_model = xgb.Booster()
     thrombolysis_model.load_model(str(DATA_DIR / "thrombolysis_model.json"))
     outcome_model = xgb.Booster()
@@ -123,7 +132,7 @@ def toggle_team_from_chart(chart_key):
 # Sidebar: patient details
 # ---------------------------------------------------------------------------
 
-thrombolysis_model, t_info, outcome_model, o_info = load_models()
+thrombolysis_model, t_info, outcome_model, o_info = load_models(model_files_version())
 prototype_probs = load_prototype_probabilities()
 PROTOTYPES = rename_prototypes(t_info["prototypes"])
 TEAMS = t_info["teams"]
@@ -173,7 +182,10 @@ with st.sidebar:
     st.toggle("Stroke began during sleep", key="td_onset_during_sleep")
     st.toggle("Atrial fibrillation, taking anticoagulants", key="td_afib_anticoagulant")
 
-patient = {f: float(st.session_state[f"td_{f}"]) for f in t_info["patient_features"]}
+# A setting missing from session state falls back to the default prototype
+_default = PROTOTYPES[DEFAULT_PROTOTYPE]
+patient = {f: float(st.session_state.get(f"td_{f}", _default.get(f, 0)))
+           for f in t_info["patient_features"]}
 onset_to_scan = patient["onset_to_arrival_time"] + patient["arrival_to_scan_time"]
 
 # ---------------------------------------------------------------------------
