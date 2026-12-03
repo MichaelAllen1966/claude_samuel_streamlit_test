@@ -521,7 +521,11 @@ if fit is not None:
         x=x_enc, y=alt.Y("lower:Q", title=y_title), y2="upper:Q")
     fit_line = alt.Chart(line).mark_line(color="#333333", strokeWidth=2).encode(
         x=x_enc, y=alt.Y("fit:Q", title=y_title))
-    layers = [band, fit_line, points]
+    fit_label = alt.Chart(pd.DataFrame({
+        "label": [f"R² = {fit.rvalue ** 2:.2f}, {format_p(fit.pvalue)} (n = {n_fit} teams)"]
+    })).mark_text(align="left", baseline="top", fontSize=13, fontWeight="bold",
+                  color="#333333").encode(text="label:N", x=alt.value(8), y=alt.value(6))
+    layers = [band, fit_line, points, fit_label]
 st.altair_chart(alt.layer(*layers), width="stretch")
 
 if fit is not None:
