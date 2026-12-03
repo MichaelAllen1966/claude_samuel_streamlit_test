@@ -1,0 +1,294 @@
+{
+  "description": "XGBoost multi-class model predicting discharge outcome: independent (mRS 0-2), dependent (mRS 3-5), dead (mRS 6), from patient characteristics, ethnicity, and thrombolysis and thrombectomy with their timing. Trained on SSNAP 2024-2025 ischaemic stroke admissions with discharge mRS recorded. Associations only: treatment was not randomised.",
+  "patient_features": [
+    "prior_disability",
+    "stroke_severity",
+    "age",
+    "afib_anticoagulant",
+    "onset_to_arrival_time",
+    "arrival_to_scan_time",
+    "precise_onset_known",
+    "onset_during_sleep",
+    "atrial_fibrillation"
+  ],
+  "ethnicities": [
+    "Asian",
+    "Black",
+    "Mixed",
+    "Other/NK",
+    "White"
+  ],
+  "treatment_features": [
+    "thrombolysis",
+    "onset_to_thrombolysis_time",
+    "thrombectomy",
+    "onset_to_thrombectomy_time"
+  ],
+  "columns": [
+    "prior_disability",
+    "stroke_severity",
+    "age",
+    "afib_anticoagulant",
+    "onset_to_arrival_time",
+    "arrival_to_scan_time",
+    "precise_onset_known",
+    "onset_during_sleep",
+    "atrial_fibrillation",
+    "ethnicity_Asian",
+    "ethnicity_Black",
+    "ethnicity_Mixed",
+    "ethnicity_Other/NK",
+    "ethnicity_White",
+    "thrombolysis",
+    "onset_to_thrombolysis_time",
+    "thrombectomy",
+    "onset_to_thrombectomy_time"
+  ],
+  "outcomes": [
+    "Independent (mRS 0-2)",
+    "Dependent (mRS 3-5)",
+    "Dead (mRS 6)"
+  ],
+  "rules": {
+    "min_nihss_for_thrombectomy": 6,
+    "thrombectomy_not_before_thrombolysis": true
+  },
+  "assumed_minutes": {
+    "scan_to_thrombolysis": 15,
+    "scan_to_thrombectomy": 175
+  },
+  "prototypes": {
+    "Ideal": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Late arrival": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 225,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke": {
+      "prior_disability": 0,
+      "stroke_severity": 3,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Prior disability": {
+      "prior_disability": 3,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Imprecise onset time": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Age 80+": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 87.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke + Prior disability": {
+      "prior_disability": 3,
+      "stroke_severity": 3,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke + Imprecise onset time": {
+      "prior_disability": 0,
+      "stroke_severity": 3,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke + Age 80+": {
+      "prior_disability": 0,
+      "stroke_severity": 3,
+      "age": 87.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke + Late arrival": {
+      "prior_disability": 0,
+      "stroke_severity": 3,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 225,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Imprecise onset time + Prior disability": {
+      "prior_disability": 3,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Imprecise onset time + Age 80+": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 87.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Imprecise onset time + Late arrival": {
+      "prior_disability": 0,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 225,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Prior disability + Age 80+": {
+      "prior_disability": 3,
+      "stroke_severity": 15,
+      "age": 87.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Prior disability + Late arrival": {
+      "prior_disability": 3,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 225,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 1,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Mild stroke + Prior disability + Imprecise onset time": {
+      "prior_disability": 3,
+      "stroke_severity": 3,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 90,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    },
+    "Prior disability + Imprecise onset time + Late arrival": {
+      "prior_disability": 3,
+      "stroke_severity": 15,
+      "age": 72.5,
+      "afib_anticoagulant": 0,
+      "onset_to_arrival_time": 225,
+      "arrival_to_scan_time": 15,
+      "precise_onset_known": 0,
+      "onset_during_sleep": 0,
+      "atrial_fibrillation": 0,
+      "ethnicity": "White"
+    }
+  },
+  "cohort_admissions": 131732,
+  "cohort_years": [
+    2024,
+    2025
+  ],
+  "n_rounds": 755,
+  "hyperparameters": {
+    "max_depth": 3.0,
+    "learning_rate": 0.07488707153180027,
+    "min_child_weight": 60.32321258285746,
+    "subsample": 0.6853220490493569,
+    "colsample_bytree": 0.8790546299226915,
+    "reg_lambda": 0.013094456803561633,
+    "gamma": 1.685013770245007
+  },
+  "tuning": {
+    "n_trials": 75.0,
+    "starting_validation_loss": 0.659508222446621,
+    "best_validation_loss": 0.658407124524539,
+    "best_trial": 62.0
+  },
+  "cross_validated_performance": {
+    "log_loss": 0.6562901716494661,
+    "log_loss_baseline": 0.9039387876512464,
+    "auc_0": 0.8433669623673123,
+    "auc_1": 0.775894072402578,
+    "auc_2": 0.8711605992961438
+  }
+}
