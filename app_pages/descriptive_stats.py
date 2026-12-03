@@ -445,8 +445,8 @@ adjust = c2.toggle("Allow for variation between teams (overdispersion)", value=T
                         "chance alone.")
 chart, counts, (phi, tau2) = funnel_plot(stats_focus, selected, rate_col, adjust)
 st.altair_chart(chart, width="stretch")
-above = counts.get("Above 99.8% limit", 0)
-below = counts.get("Below 99.8% limit", 0)
+above = int(counts.get("Above 99.8% limit", 0))
+below = int(counts.get("Below 99.8% limit", 0))
 adjustment = (
     f"Limits widened for overdispersion (φ = {phi:.1f}; between-team SD = "
     f"{100 * np.sqrt(tau2):.1f} percentage points)."
@@ -455,8 +455,8 @@ adjustment = (
     f"values well above 1 mean more variation than chance explains)."
 )
 st.caption(
-    f"{focus_year}: {above} team{'s' * (above != 1)} above and {below} "
-    f"team{'s' * (below != 1)} below the 99.8% limits, "
+    f"{focus_year}: {above} team{'' if above == 1 else 's'} above and {below} "
+    f"team{'' if below == 1 else 's'} below the 99.8% limits, "
     f"out of {int(counts.sum())} teams. {adjustment} Selected teams are outlined "
     f"and labelled."
 )
