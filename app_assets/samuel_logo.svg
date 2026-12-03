@@ -1,24 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80">
-  <!-- SAMueL-3 logo: a brain, with the SAMueL wordmark -->
-  <g transform="translate(2 4)">
-    <rect x="0" y="0" width="72" height="72" rx="16" fill="#1f4e79"/>
-    <!-- Brain outline (side view) -->
-    <path d="M14 40 C8 38 8 28 14 25 C14 17 23 12 30 15 C34 9 45 9 48 15 C55 13 62 19 60 26
-             C66 29 65 39 59 41 C59 47 52 50 46 47 C43 52 35 52 32 48 C26 51 18 48 18 43
-             C16 43 15 42 14 40 Z"
-          fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-    <!-- Folds (gyri) -->
-    <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">
-      <path d="M22 26 C26 23 30 27 34 24"/>
-      <path d="M40 20 C43 24 48 22 50 26"/>
-      <path d="M24 36 C28 33 32 37 36 34"/>
-      <path d="M46 33 C49 31 52 34 55 32"/>
-    </g>
-    <!-- Brainstem -->
-    <path d="M42 49 C43 54 44 58 47 62" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-  </g>
-  <text x="88" y="55" font-family="Helvetica, Arial, sans-serif" font-size="42"
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="60" viewBox="0 0 180 60">
+  <!-- SAMueL-3 logo: wordmark only -->
+  <text x="2" y="46" font-family="Helvetica, Arial, sans-serif" font-size="42"
         font-weight="700" fill="#1f4e79">SAM<tspan fill="#4fc3a1">ue</tspan>L</text>
-  <text x="243" y="34" font-family="Helvetica, Arial, sans-serif" font-size="20"
+  <text x="161" y="25" font-family="Helvetica, Arial, sans-serif" font-size="20"
         font-weight="700" fill="#4fc3a1">3</text>
 </svg>

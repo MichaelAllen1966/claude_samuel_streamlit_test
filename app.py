@@ -11,11 +11,9 @@ import streamlit as st
 # Browser tab title and icon; wide layout gives tables and charts more room
 st.set_page_config(page_title="SAMueL-3", page_icon="🧠", layout="wide")
 
-# SAMueL logo at the top left of every page; the icon is shown when the sidebar
-# is collapsed
+# SAMueL logo (wordmark) at the top left of every page
 ASSETS = Path(__file__).resolve().parent / "app_assets"
-st.logo(str(ASSETS / "samuel_logo.svg"), size="large",
-        icon_image=str(ASSETS / "samuel_icon.svg"))
+st.logo(str(ASSETS / "samuel_logo.svg"), size="large")
 
 # Pages shown in the sidebar, in order. Each page is a separate script in
 # app_pages/; the Home page opens first.
@@ -57,6 +55,6 @@ pages = [
 pg = st.navigation(pages)
 
 # SAMueL banner at the top of every page, drawn here once rather than in each page
-st.image(str(ASSETS / "samuel_banner.svg"), width=300)
+st.image(str(ASSETS / "samuel_banner.svg"), width=220)
 
 pg.run()
