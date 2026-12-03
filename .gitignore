@@ -53,3 +53,4 @@ WIP/
 
 # Package list for Streamlit Community Cloud
 !requirements.txt
+!streamlit_data/**/*.csv

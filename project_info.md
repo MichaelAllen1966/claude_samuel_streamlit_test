@@ -9,7 +9,7 @@ This document will be updated to include information on the project as you build
 This will be a new StreamLit web app loosed basely on the following:
 
 Live app: https://stroke-predictions.streamlit.app/Thrombolysis_decisions
-GitHub: https://github.com/samuel-book/streamlit_combo_stroke
+SAMueL-2 app code (GitHub): https://github.com/samuel-book/streamlit_combo_stroke. Use this as the reference for page design and methods (e.g. the Thrombolysis decisions page, its patient prototypes and benchmark teams).
 
 With SAMueL-3 StreamLit I want to combine everything in a single repo.
 
@@ -29,12 +29,13 @@ All Python code must be commented. Comments explain *why* the code does what it 
 
 ## Main pages
 
-There will be four main pages:
+There will be five main pages:
 
 1. Descriptive stats for all teams
 2. Comparison of thrombolysis decisions between teams
 3. Pathway improvements
 4. Health Economics
+5. Outcome after thrombolysis and/or thrombectomy (to be planned)
 
 ## Environment
 

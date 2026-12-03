@@ -1,0 +1,45 @@
+{
+  "description": "XGBoost multi-class model predicting discharge outcome: independent (mRS 0-2), dependent (mRS 3-5), dead (mRS 6). Trained on SSNAP 2020-2025: infarction, onset known, onset-to-scan <= 4 hours, no thrombectomy, discharge mRS recorded. Associations only: treatment was not randomised.",
+  "features": [
+    "prior_disability",
+    "stroke_severity",
+    "age",
+    "afib_anticoagulant",
+    "onset_to_arrival_time",
+    "arrival_to_scan_time",
+    "precise_onset_known",
+    "onset_during_sleep",
+    "thrombolysis",
+    "onset_to_thrombolysis_time"
+  ],
+  "outcomes": [
+    "Independent (mRS 0-2)",
+    "Dependent (mRS 3-5)",
+    "Dead (mRS 6)"
+  ],
+  "scan_to_thrombolysis_assumed_minutes": 15,
+  "cohort_admissions": 105096,
+  "n_rounds": 1053,
+  "hyperparameters": {
+    "max_depth": 7.0,
+    "learning_rate": 0.02656385748409851,
+    "min_child_weight": 10.816135231447664,
+    "subsample": 0.751481696988914,
+    "colsample_bytree": 0.5241306076822697,
+    "reg_lambda": 0.0012220984123910712,
+    "gamma": 2.7217109077142423
+  },
+  "tuning": {
+    "n_trials": 75.0,
+    "starting_validation_loss": 0.6695192769325766,
+    "best_validation_loss": 0.6684961460472273,
+    "best_trial": 56.0
+  },
+  "cross_validated_performance": {
+    "log_loss": 0.6717940311729134,
+    "log_loss_baseline": 0.9328078255989343,
+    "auc_0": 0.8509559810787881,
+    "auc_1": 0.769852205844718,
+    "auc_2": 0.8674799778143728
+  }
+}
