@@ -7,8 +7,6 @@
     "afib_anticoagulant",
     "onset_to_arrival_time",
     "arrival_to_scan_time",
-    "precise_onset_known",
-    "onset_during_sleep",
     "atrial_fibrillation"
   ],
   "ethnicities": [
@@ -31,8 +29,6 @@
     "afib_anticoagulant",
     "onset_to_arrival_time",
     "arrival_to_scan_time",
-    "precise_onset_known",
-    "onset_during_sleep",
     "atrial_fibrillation",
     "ethnicity_Asian",
     "ethnicity_Black",
@@ -65,8 +61,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -77,8 +71,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -89,8 +81,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -101,20 +91,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Imprecise onset time": {
-      "prior_disability": 0,
-      "stroke_severity": 15,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 90,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -125,8 +101,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -137,20 +111,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Mild stroke + Imprecise onset time": {
-      "prior_disability": 0,
-      "stroke_severity": 3,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 90,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -161,8 +121,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -173,44 +131,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Imprecise onset time + Prior disability": {
-      "prior_disability": 3,
-      "stroke_severity": 15,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 90,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Imprecise onset time + Age 80+": {
-      "prior_disability": 0,
-      "stroke_severity": 15,
-      "age": 87.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 90,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Imprecise onset time + Late arrival": {
-      "prior_disability": 0,
-      "stroke_severity": 15,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 225,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -221,8 +141,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     },
@@ -233,32 +151,6 @@
       "afib_anticoagulant": 0,
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
-      "precise_onset_known": 1,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Mild stroke + Prior disability + Imprecise onset time": {
-      "prior_disability": 3,
-      "stroke_severity": 3,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 90,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
-      "atrial_fibrillation": 0,
-      "ethnicity": "White"
-    },
-    "Prior disability + Imprecise onset time + Late arrival": {
-      "prior_disability": 3,
-      "stroke_severity": 15,
-      "age": 72.5,
-      "afib_anticoagulant": 0,
-      "onset_to_arrival_time": 225,
-      "arrival_to_scan_time": 15,
-      "precise_onset_known": 0,
-      "onset_during_sleep": 0,
       "atrial_fibrillation": 0,
       "ethnicity": "White"
     }
@@ -268,27 +160,27 @@
     2020,
     2025
   ],
-  "n_rounds": 1590,
+  "n_rounds": 684,
   "hyperparameters": {
-    "max_depth": 3.0,
-    "learning_rate": 0.024093194038956017,
-    "min_child_weight": 49.84322252708137,
-    "subsample": 0.6256453879659819,
-    "colsample_bytree": 0.7902052972169424,
-    "reg_lambda": 4.223483523769084,
-    "gamma": 0.7762717537248847
+    "max_depth": 4.0,
+    "learning_rate": 0.02785179858285152,
+    "min_child_weight": 34.66136849182938,
+    "subsample": 0.553563413361722,
+    "colsample_bytree": 0.6687630794388201,
+    "reg_lambda": 2.646170548776807,
+    "gamma": 0.1875046012009686
   },
   "tuning": {
     "n_trials": 75.0,
-    "starting_validation_loss": 0.653696616054329,
-    "best_validation_loss": 0.6532888434906899,
+    "starting_validation_loss": 0.6538683256435839,
+    "best_validation_loss": 0.6534701517332533,
     "best_trial": 69.0
   },
   "cross_validated_performance": {
-    "log_loss": 0.6541831855462212,
+    "log_loss": 0.6545441478348579,
     "log_loss_baseline": 0.9094638162201099,
-    "auc_0": 0.8482312430186112,
-    "auc_1": 0.7787512132031218,
-    "auc_2": 0.874150366152157
+    "auc_0": 0.8480285127363496,
+    "auc_1": 0.778537720844169,
+    "auc_2": 0.8739158919280048
   }
 }
