@@ -318,7 +318,7 @@ st.altair_chart(alt.layer(*layers).properties(height=alt.Step(26)), width="stret
 st.caption("Bars: mean across benchmark teams. Dashed line: decision threshold.")
 
 # --- Patient outcomes -------------------------------------------------------------
-st.header("What would the patient outcomes be?")
+st.header("What would the patient outcomes likely be?")
 treat_time = onset_to_scan + o_info["scan_to_thrombolysis_assumed_minutes"]
 p_untreated = outcome_probabilities(outcome_model, o_info, patient, treated=False)
 p_treated = outcome_probabilities(outcome_model, o_info, patient, treated=True)

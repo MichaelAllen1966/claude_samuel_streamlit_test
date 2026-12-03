@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80">
+  <!-- SAMueL-3 logo: a pulse line in a rounded square, with the SAMueL wordmark -->
+  <rect x="2" y="4" width="72" height="72" rx="16" fill="#1f4e79"/>
+  <path d="M12 44 H26 L32 26 L41 60 L48 34 L53 44 H64" fill="none" stroke="#ffffff"
+        stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="57" cy="21" r="6" fill="#4fc3a1"/>
+  <text x="88" y="55" font-family="Helvetica, Arial, sans-serif" font-size="42"
+        font-weight="700" fill="#1f4e79">SAM<tspan fill="#4fc3a1">ue</tspan>L</text>
+  <text x="243" y="34" font-family="Helvetica, Arial, sans-serif" font-size="20"
+        font-weight="700" fill="#4fc3a1">3</text>
+</svg>

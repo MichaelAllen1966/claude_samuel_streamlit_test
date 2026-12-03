@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="110" viewBox="0 0 420 110">
+  <!-- SAMueL-3 banner: logo with the full project name -->
+  <rect x="2" y="8" width="86" height="86" rx="19" fill="#1f4e79"/>
+  <path d="M14 56 H31 L38 34 L49 75 L57 43 L63 56 H76" fill="none" stroke="#ffffff"
+        stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="69" cy="28" r="7" fill="#4fc3a1"/>
+  <text x="106" y="62" font-family="Helvetica, Arial, sans-serif" font-size="50"
+        font-weight="700" fill="#1f4e79">SAM<tspan fill="#4fc3a1">ue</tspan>L</text>
+  <text x="287" y="38" font-family="Helvetica, Arial, sans-serif" font-size="24"
+        font-weight="700" fill="#4fc3a1">3</text>
+  <text x="107" y="90" font-family="Helvetica, Arial, sans-serif" font-size="16"
+        fill="#555555">Stroke Audit Machine Learning</text>
+</svg>

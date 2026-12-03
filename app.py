@@ -4,19 +4,32 @@ Run locally from this folder with:
     streamlit run app.py
 """
 
+from pathlib import Path
+
 import streamlit as st
 
 # Browser tab title and icon; wide layout gives tables and charts more room
 st.set_page_config(page_title="SAMueL-3", page_icon="🧠", layout="wide")
 
+# SAMueL logo at the top left of every page; the icon is shown when the sidebar
+# is collapsed
+ASSETS = Path(__file__).resolve().parent / "app_assets"
+st.logo(str(ASSETS / "samuel_logo.svg"), size="large",
+        icon_image=str(ASSETS / "samuel_icon.svg"))
+
 # Pages shown in the sidebar, in order. Each page is a separate script in
-# app_pages/; Descriptive statistics opens first.
+# app_pages/; the Home page opens first.
 pages = [
+    st.Page(
+        "app_pages/home.py",
+        title="Home",
+        icon=":material/home:",
+        default=True,
+    ),
     st.Page(
         "app_pages/descriptive_stats.py",
         title="Descriptive statistics",
         icon=":material/bar_chart:",
-        default=True,
     ),
     st.Page(
         "app_pages/thrombolysis_decisions.py",
