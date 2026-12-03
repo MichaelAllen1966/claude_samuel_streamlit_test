@@ -1,14 +1,12 @@
 """Home page: what the app is for, and a short description of each page.
 
+The SAMueL banner shown above this page is added for every page in app.py.
+
 The page links use st.page_link with the same script paths as in app.py, so
 they always point to the pages registered in the navigation.
 """
 
-from pathlib import Path
-
 import streamlit as st
-
-ASSETS = Path(__file__).resolve().parents[1] / "app_assets"
 
 # (script, title, icon, description, available yet?)
 PAGES = [
@@ -30,7 +28,6 @@ PAGES = [
      "See likely outcomes for a patient after thrombolysis and/or thrombectomy.", False),
 ]
 
-st.image(str(ASSETS / "samuel_banner.svg"), width=420)
 st.markdown(
     "SAMueL-3 uses national stroke audit data and machine learning to understand "
     "variation in stroke care between hospitals in England and Wales, and how care "

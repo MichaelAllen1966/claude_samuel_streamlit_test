@@ -55,4 +55,8 @@ pages = [
 
 # Build the sidebar navigation and run whichever page is selected
 pg = st.navigation(pages)
+
+# SAMueL banner at the top of every page, drawn here once rather than in each page
+st.image(str(ASSETS / "samuel_banner.svg"), width=300)
+
 pg.run()
