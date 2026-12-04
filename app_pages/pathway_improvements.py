@@ -101,6 +101,10 @@ MODELS = {
         "use_change_label": "Change in thrombectomy (% points)",
         "outcome_change_label": "Change in additional mRS 0-2 (per 1,000)",
         "parameters": {
+            # Not a model parameter (never adjusted): shown so teams' different
+            # shares of patients who could need thrombectomy are visible
+            "ischaemic_nihss_gt5_pct":
+                ("Ischaemic stroke with NIHSS > 5 (% of admissions)", []),
             "onset_known_pct": ("Onset time known (%)", ["p_known"]),
             "arrival_within_6hrs_pct":
                 ("Arrival within 6 hours of known onset (%)", ["p_within_window"]),
@@ -160,7 +164,10 @@ def scenario_chart(results, metric, label, fmt, colour):
     df.columns = ["scenario", "mean", "low", "high"]
     df["is_base"] = df["scenario"] == SCENARIO_PARTS["base"]
     order = list(df["scenario"])
-    y = alt.Y("scenario:N", sort=order, title=None)
+    # Vega cuts labels at 180 px by default, which hid the combined scenario
+    # names; allow room for the longest ("Speed + Onset known + ...")
+    y = alt.Y("scenario:N", sort=order, title=None,
+              axis=alt.Axis(labelLimit=420))
     bars = alt.Chart(df).mark_bar().encode(
         y=y, x=alt.X("mean:Q", title=label),
         color=alt.condition("datum.is_base", alt.value(BASE_COLOUR), alt.value(colour)),
@@ -221,10 +228,10 @@ def strip_plots(params, adjustments, parameters, selected_teams):
         y = alt.Y("jitter:Q", axis=None, scale=alt.Scale(domain=[-0.2, 1.2]))
         shape = alt.Shape("Point:N", scale=alt.Scale(
             domain=["As estimated", "Pulled in to 1.5 × IQR fence"],
-            range=["circle", "diamond"]), legend=alt.Legend(orient="bottom", title=None))
+            range=["circle", "diamond"]), legend=None)
         colour = alt.Color("Type:N", scale=alt.Scale(
             domain=list(TYPE_COLOURS), range=list(TYPE_COLOURS.values())),
-            legend=alt.Legend(orient="bottom", title=None))
+            legend=None)
         tooltip = [alt.Tooltip("stroke_team:N", title="Team"),
                    alt.Tooltip("Type:N", title="Type"),
                    alt.Tooltip("value:Q", title="Value used in model", format=".1f"),
@@ -318,6 +325,62 @@ def improvements_table(results, levers, spec):
     return pd.DataFrame(rows)
 
 
+def scenario_definitions(model, info):
+    """Short definition of each scenario, with this run's targets, shown under
+    the scenario charts so the bars can be read without opening the methods."""
+    tl, mt = info["thrombolysis"], info["thrombectomy"]
+    if model == "thrombolysis":
+        items = [
+            ("Current practice", "each team's pathway as now (simulated)."),
+            ("Speed", f"arrival-to-scan and scan-to-thrombolysis both "
+                      f"{tl['speed_target_mins']} minutes, with "
+                      f"{tl['speed_scan_within_4hrs_pct']:.0f}% scanned within 4 hours "
+                      f"of arrival."),
+            ("Onset known", f"proportion of patients with a known onset time raised "
+                            f"to {tl['onset_known_target_pct']:.1f}% (upper quartile "
+                            f"of teams), if lower."),
+            ("Benchmark decisions", f"thrombolysis decisions as the "
+                                    f"{tl['benchmark_teams']} benchmark teams would "
+                                    f"make them."),
+            ("Ambulance", f"median onset-to-arrival {tl['ambo_saving_mins']} minutes "
+                          f"shorter."),
+        ]
+    else:
+        items = [
+            ("Current practice", "each team's pathway as now (simulated)."),
+            ("Onset known", f"proportion with a known onset time raised to "
+                            f"{mt['onset_known_target_pct']:.1f}% (upper quartile of "
+                            f"teams), if lower."),
+            ("Thrombectomy rate", f"thrombectomy for arrivals within "
+                                  f"{mt['arrival_window_mins'] // 60} hours raised to "
+                                  f"the thrombectomy-centre rate "
+                                  f"({mt['mt_rate_mt_centres_pct']:.1f}%), if lower."),
+            ("Net delay", f"extra delay to thrombectomy at IVT-only units, beyond "
+                          f"the transfer journey, cut to "
+                          f"{mt['net_delay_target_mins']:.0f} minutes (lower quartile), "
+                          f"if longer. Does not apply to thrombectomy centres."),
+        ]
+    lines = [f"- **{name}:** {text}" for name, text in items]
+    lines.append("- **A + B:** the changes applied together.")
+    return "\n".join(lines)
+
+
+def colour_key(selected, k):
+    """Key to the parameter plots, in the plots' own colours and symbols.
+    Written as HTML so the colours match the chart exactly (Streamlit's named
+    markdown colours are different shades)."""
+    def item(symbol, colour, text):
+        return (f'<span style="color:{colour};font-size:1.2em">{symbol}</span>'
+                f'&nbsp;{text}')
+    items = [item("●", TYPE_COLOURS[MT_TYPE], "Thrombectomy centre"),
+             item("●", TYPE_COLOURS[IVT_TYPE], "IVT-only unit")]
+    if selected:
+        items.append(item("●", RED, "Selected"))
+    items.append(item("◆", "#555555",
+                      f"Pulled in to the {k} × IQR fence (hover for the original value)"))
+    return "Key: " + " &nbsp;&nbsp; ".join(items)
+
+
 # ---------------------------------------------------------------------------
 # Page
 # ---------------------------------------------------------------------------
@@ -333,6 +396,23 @@ team_is_mtc = data["thrombectomy_parameters"].set_index("stroke_team")["mt_centr
 for model in MODELS:
     data[f"{model}_parameters"]["mt_centre"] = (
         data[f"{model}_parameters"]["stroke_team"].map(team_is_mtc))
+# Share of each team's ambulance admissions in the thrombectomy model's
+# population (ischaemic stroke, NIHSS > 5). Thrombectomy results are per 1,000
+# of these patients, so this shows how they relate to all admissions.
+admissions = data["thrombolysis_parameters"].set_index("stroke_team")["admissions"]
+mt_params = data["thrombectomy_parameters"]
+mt_params["ischaemic_nihss_gt5_pct"] = (
+    mt_params["patients"] / mt_params["stroke_team"].map(admissions) * 100)
+
+
+def nihss_share(teams_in):
+    """Patients with ischaemic stroke and NIHSS > 5, admissions, and the
+    percentage, for a set of teams (all teams if empty)."""
+    rows = mt_params[mt_params["stroke_team"].isin(teams_in)] if teams_in else mt_params
+    n, a = rows["patients"].sum(), rows["stroke_team"].map(admissions).sum()
+    return n, a, 100 * n / a
+
+
 GROUPS = {info["group_labels"]["mt_centre"]: True,
           info["group_labels"]["ivt_only"]: False}
 # Teams listed by type, so a user can find thrombectomy centres and IVT-only
@@ -407,6 +487,13 @@ if single_team:
         results = team_results(model)
         metrics = spec["metrics"]
         st.subheader(spec["tab"])
+        if model == "thrombectomy":
+            n, a, pct = nihss_share([team])
+            st.markdown(
+                f"**{pct:.1f}%** of this team's ambulance admissions ({n:,} of "
+                f"{a:,}) had an ischaemic stroke with NIHSS > 5, the patients this "
+                f"model covers (all teams: {nihss_share([])[2]:.1f}%). Results are per "
+                f"1,000 of these patients.")
         by_scenario = results.set_index("scenario")
         base, best = by_scenario.loc["base"], by_scenario.iloc[-1]
         # Headline: now, and with every change together
@@ -462,7 +549,8 @@ patients. Scenarios:
 - **Ambulance:** median onset-to-arrival {tl['ambo_saving_mins']} minutes shorter.
 
 **Thrombectomy model.** Patients with ischaemic stroke and NIHSS > 5
-({mt['patients']:,} patients; {mt['eligible']:,} arriving within
+({mt['patients']:,} patients, {100 * mt['patients'] / info['admissions']:.1f}% of
+admissions; {mt['eligible']:,} arriving within
 {mt['arrival_window_mins'] // 60} hours of known onset, who are the only ones
 who can be treated in the model), counted at the team they first arrived at.
 {mt['mt_centres']} teams are thrombectomy centres and {mt['ivt_only_units']}
@@ -521,6 +609,11 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             st.subheader(f"All scenarios for team {team}")
         else:
             st.subheader(f"All scenarios for {team[0].lower() + team[1:]}")
+        if model == "thrombectomy":
+            n, a, pct = nihss_share(selected_teams)
+            st.markdown(
+                f"Ischaemic stroke with NIHSS > 5: **{pct:.1f}%** of ambulance "
+                f"admissions ({n:,} of {a:,}). Results are per 1,000 of these patients.")
 
         c1, c2 = st.columns(2)
         for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),
@@ -532,6 +625,7 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             f"Bars are means of {info['trials']} simulation runs; lines show the "
             f"95% interval across runs (simulation variation only). Outcomes are "
             f"compared with no treatment, per 1,000 {spec['population']}.")
+        st.markdown("**Scenarios**\n\n" + scenario_definitions(model, info))
 
         st.subheader("All results")
         st.dataframe(results_table(results, metrics), hide_index=True,
@@ -545,10 +639,8 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
         st.subheader("Team pathway parameters")
         st.markdown(
             "Each dot is a stroke team, showing the value used in the model, "
-            "coloured by whether the team provides thrombectomy itself. "
-            + ("Selected teams are :red[red]. " if selected_teams else "")
-            + f"◆ = pulled in to the {k} × IQR fence (hover to see the original value)."
-        )
+            "coloured by whether the team provides thrombectomy itself.")
+        st.markdown(colour_key(bool(selected_teams), k), unsafe_allow_html=True)
         if model == "thrombectomy":
             st.caption(
                 "Thrombectomy rates and arrival-to-puncture times differ by design "
