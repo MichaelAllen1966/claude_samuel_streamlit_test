@@ -48,9 +48,15 @@ PAGES = [
 
 # Link to the plain-language overview first, directly under the banner, so new
 # users see it before anything else
-st.page_link("app_pages/plain_english_summary.py",
-             label="New to the app? Read the Plain English summary",
-             icon=":material/menu_book:")
+# Streamlit draws page links smaller than body text; the keyed container lets
+# this one be shown at the same size as the paragraphs below it
+st.html("""<style>
+.st-key-summary_link [data-testid="stPageLink"] p { font-size: 1rem; }
+</style>""")
+with st.container(key="summary_link"):
+    st.page_link("app_pages/plain_english_summary.py",
+                 label="**Read the Plain English summary**",
+                 icon=":material/menu_book:")
 
 st.markdown(
     "SAMueL-3 uses national stroke audit data and machine learning to understand "
