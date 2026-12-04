@@ -43,8 +43,7 @@ PAGES = [
      "Simulate how faster treatment, better recording of onset time, benchmark "
      "thrombolysis decisions and quicker access to thrombectomy could change "
      "treatment use and patient outcomes for patients arriving by ambulance, "
-     "nationally and for each team. "
-     "*Experimental: under development.*", True),
+     "nationally and for each team.", True),
 ]
 
 st.markdown(
