@@ -172,7 +172,9 @@ def scenario_chart(results, metric, label, fmt, colour):
     y = alt.Y("scenario:N", sort=order, title=None,
               axis=alt.Axis(labelLimit=420))
     bars = alt.Chart(df).mark_bar().encode(
-        y=y, x=alt.X("mean:Q", title=label),
+        # Bracketed units on a second line: in a half-width chart the full
+        # title is wider than the chart and Vega cuts it off
+        y=y, x=alt.X("mean:Q", title=label.replace(" (", "\n(").split("\n")),
         color=alt.condition("datum.is_base", alt.value(BASE_COLOUR), alt.value(colour)),
         tooltip=[alt.Tooltip("scenario:N", title="Scenario"),
                  alt.Tooltip("mean:Q", title="Mean", format=fmt),
@@ -364,7 +366,9 @@ def scenario_definitions(model, info):
                           f"if longer. Does not apply to thrombectomy centres."),
         ]
     lines = [f"- **{name}:** {text}" for name, text in items]
-    lines.append("- **A + B:** the changes applied together.")
+    example = f"{items[1][0]} + {items[2][0]}"
+    lines.append(f"- **Combined scenarios** (names joined by \"+\", e.g. "
+                 f"\"{example}\"): each of the named changes, applied together.")
     return "\n".join(lines)
 
 
