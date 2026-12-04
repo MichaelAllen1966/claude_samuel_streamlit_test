@@ -42,7 +42,8 @@ PAGES = [
     ("app_pages/pathway_improvements.py", "Pathway improvements", ":material/timeline:",
      "Simulate how faster treatment, better recording of onset time, benchmark "
      "thrombolysis decisions and quicker access to thrombectomy could change "
-     "treatment use and patient outcomes, nationally and for each team. "
+     "treatment use and patient outcomes for patients arriving by ambulance, "
+     "nationally and for each team. "
      "*Experimental: under development.*", True),
     ("app_pages/health_economics.py", "Health economics", ":material/payments:",
      "Estimate the health and cost consequences of changes to stroke care.", False),

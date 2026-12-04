@@ -37,6 +37,8 @@ Outputs (streamlit_data/pathway/):
     thrombolysis_parameters.csv / thrombectomy_parameters.csv
         Each team's pathway parameters as used in the model (after outliers
         were pulled in), in readable units (percentages and median minutes).
+        The thrombolysis file also holds each team's ambulance admissions
+        (modelled) and admissions by any arrival mode, for the same years.
     outlier_adjustments.csv    Every parameter value pulled in to the fences:
         team, parameter, original and adjusted value, and the fences.
     pathway_info.json          Settings, selection counts, pooled values and
@@ -258,6 +260,13 @@ def main():
         f"Teams without a code: {list(team_codes.index[team_codes.isna()])}"
     real_team_names = set(id_map.index)
 
+    # Admissions by any arrival mode in the same years, so the app can say what
+    # share of all admissions the ambulance-only model covers
+    all_arrivals = pd.read_csv(DATA_FILE, usecols=["stroke_team", "year"])
+    all_arrivals = (all_arrivals[all_arrivals["year"].isin(YEARS)]
+                    .groupby("stroke_team").size()
+                    .reindex(sorted(data["stroke_team"].unique())))
+
     # --- Thrombolysis pathway model --------------------------------------
     params = calculate_sim_parameters(data)
 
@@ -366,6 +375,7 @@ def main():
         "stroke_team": p.index.map(team_codes),
         "mt_centre": mt_params["mt_centre"].reindex(p.index),
         "admissions": p["admissions"].astype(int),
+        "all_admissions": all_arrivals.reindex(p.index).astype(int),
         "onset_known_pct": p["onset_known"] * 100,
         "arrival_within_4hrs_pct": p["known_arrival_within_4hrs"] * 100,
         "onset_to_arrival_median": np.exp(p["onset_arrival_mins_mu"]),
@@ -414,6 +424,7 @@ def main():
         "min_admissions": MIN_ADMISSIONS,
         "selection_flow": flow.reset_index().to_dict(orient="records"),
         "admissions": int(len(data)),
+        "all_admissions": int(all_arrivals.sum()),
         "stroke_teams": int(data["stroke_team"].nunique()),
         "iqr_multiplier": IQR_MULTIPLIER,
         "all_teams_label": ALL_TEAMS,

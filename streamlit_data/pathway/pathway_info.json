@@ -31,6 +31,7 @@
     }
   ],
   "admissions": 116822,
+  "all_admissions": 156859,
   "stroke_teams": 112,
   "iqr_multiplier": 1.5,
   "all_teams_label": "All teams combined",

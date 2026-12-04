@@ -53,20 +53,23 @@ SCENARIO_PARTS = {
 MODELS = {
     "thrombolysis": {
         "tab": "Thrombolysis",
-        "population": "admissions",
+        "population": "ambulance admissions",
         "metrics": {
-            "thrombolysis_pct": ("Thrombolysis (% of admissions)", ".1f"),
+            "thrombolysis_pct": ("Thrombolysis (% of ambulance admissions)", ".1f"),
             "onset_to_needle_mins": ("Onset-to-thrombolysis (mean minutes)", ".0f"),
             "additional_mrs_0_1_per_1000":
-                ("Additional patients with mRS 0-1 (per 1,000 admissions)", ".1f"),
-            "mrs_reduction_per_1000": ("mRS points reduced (per 1,000 admissions)", ".1f"),
-            "utility_gain_per_1000": ("Utility gain (per 1,000 admissions)", ".1f"),
+                ("Additional patients with mRS 0-1 (per 1,000 ambulance admissions)", ".1f"),
+            "mrs_reduction_per_1000": ("mRS points reduced (per 1,000 ambulance admissions)", ".1f"),
+            "utility_gain_per_1000": ("Utility gain (per 1,000 ambulance admissions)", ".1f"),
         },
         "use_metric": "thrombolysis_pct",
         "outcome_metric": "additional_mrs_0_1_per_1000",
         "use_change_label": "Change in thrombolysis (% points)",
         "outcome_change_label": "Change in additional mRS 0-1 (per 1,000)",
         "parameters": {
+            # Not a model parameter (never adjusted): shows how much of each
+            # team's work the ambulance-only model covers
+            "ambulance_pct": ("Arrived by ambulance (% of all admissions)", []),
             "onset_known_pct": ("Onset time known (%)", ["onset_known"]),
             "arrival_within_4hrs_pct":
                 ("Arrival within 4 hours of known onset (%)", ["known_arrival_within_4hrs"]),
@@ -86,7 +89,7 @@ MODELS = {
     },
     "thrombectomy": {
         "tab": "Thrombectomy (ischaemic stroke, NIHSS > 5)",
-        "population": "patients with ischaemic stroke and NIHSS > 5",
+        "population": "ambulance patients with ischaemic stroke and NIHSS > 5",
         "metrics": {
             "thrombectomy_pct": ("Thrombectomy (% of patients)", ".1f"),
             "thrombolysis_pct": ("Thrombolysis (% of patients)", ".1f"),
@@ -104,7 +107,7 @@ MODELS = {
             # Not a model parameter (never adjusted): shown so teams' different
             # shares of patients who could need thrombectomy are visible
             "ischaemic_nihss_gt5_pct":
-                ("Ischaemic stroke with NIHSS > 5 (% of admissions)", []),
+                ("Ischaemic stroke with NIHSS > 5 (% of ambulance admissions)", []),
             "onset_known_pct": ("Onset time known (%)", ["p_known"]),
             "arrival_within_6hrs_pct":
                 ("Arrival within 6 hours of known onset (%)", ["p_within_window"]),
@@ -396,6 +399,23 @@ team_is_mtc = data["thrombectomy_parameters"].set_index("stroke_team")["mt_centr
 for model in MODELS:
     data[f"{model}_parameters"]["mt_centre"] = (
         data[f"{model}_parameters"]["stroke_team"].map(team_is_mtc))
+# The models cover patients arriving by ambulance only (as in SAMueL-2, as the
+# modelled pathway starts with an ambulance arrival). The ambulance share of all
+# admissions is shown wherever results appear, so they are not read as covering
+# every patient.
+tl_params = data["thrombolysis_parameters"]
+tl_params["ambulance_pct"] = 100 * tl_params["admissions"] / tl_params["all_admissions"]
+all_admissions = tl_params.set_index("stroke_team")["all_admissions"]
+
+
+def ambulance_share(teams_in):
+    """Ambulance admissions, admissions by any arrival mode, and the
+    percentage, for a set of teams (all teams if empty)."""
+    rows = tl_params[tl_params["stroke_team"].isin(teams_in)] if teams_in else tl_params
+    n, a = rows["admissions"].sum(), rows["all_admissions"].sum()
+    return n, a, 100 * n / a
+
+
 # Share of each team's ambulance admissions in the thrombectomy model's
 # population (ischaemic stroke, NIHSS > 5). Thrombectomy results are per 1,000
 # of these patients, so this shows how they relate to all admissions.
@@ -413,15 +433,21 @@ def nihss_share(teams_in):
     return n, a, 100 * n / a
 
 
+def nihss_text(teams_in):
+    """'X% of ambulance admissions and Y% of all admissions' for the patients
+    with ischaemic stroke and NIHSS > 5 arriving by ambulance (all teams if
+    empty). All admissions include every arrival mode."""
+    n, _, pct = nihss_share(teams_in)
+    all_adm = ambulance_share(teams_in)[1]
+    return (f"**{pct:.1f}%** of ambulance admissions and **{100 * n / all_adm:.1f}%** "
+            f"of all admissions (any arrival mode)")
+
+
 GROUPS = {info["group_labels"]["mt_centre"]: True,
           info["group_labels"]["ivt_only"]: False}
 # Teams listed by type, so a user can find thrombectomy centres and IVT-only
 # units separately; the label shows each team's type
 teams = sorted(team_is_mtc.index, key=lambda t: (not team_is_mtc[t], t))
-# Shown first, above the title, so no result on this page is read as final
-st.warning(
-    "**Experimental - under development.** This page and its results may "
-    "change and have not yet been reviewed.", icon=":material/science:")
 st.title("Pathway improvements")
 st.markdown(
     "What would happen to the use of thrombolysis and thrombectomy, and to "
@@ -431,6 +457,12 @@ st.markdown(
     "Choose a team to see its possible improvements, or choose all teams, "
     "thrombectomy centres or IVT-only units combined."
 )
+_n, _a, _pct = ambulance_share([])
+st.markdown(
+    f"**Ambulance arrivals only.** The models cover patients who arrived by "
+    f"ambulance: {_n:,} of {_a:,} admissions ({_pct:.1f}%) in "
+    f"{info['years'][0]} to {info['years'][-1]}. Patients arriving by other means "
+    f"are not included, so all rates and results are per ambulance admission.")
 
 # The team picker is the first thing on the page, as the page is mainly used to
 # look at one team's possible improvements
@@ -465,10 +497,13 @@ def team_results(model):
 if single_team:
     team_type = MT_TYPE.lower() if team_is_mtc[team] else IVT_TYPE
     st.header(f"Possible improvements for team {team} ({team_type})")
+    _n, _a, _pct = ambulance_share([team])
     st.markdown(
-        "Each key change to the pathway, what it means for this team (its current "
-        "value → the value in the scenario), and the change in treatment use and "
-        "good outcomes compared with the team's current practice (simulated).")
+        f"Team {team} had **{_n:,} ambulance admissions**, {_pct:.1f}% of its "
+        f"{_a:,} admissions (all teams: {ambulance_share([])[2]:.1f}%). Below: each "
+        "key change to the pathway, what it means for this team (its current value "
+        "→ the value in the scenario), and the change in treatment use and good "
+        "outcomes compared with the team's current practice (simulated).")
 
     # Label the team's results if the outlier step changed any of its values
     team_adj = adjustments[adjustments["stroke_team"] == team]
@@ -488,12 +523,11 @@ if single_team:
         metrics = spec["metrics"]
         st.subheader(spec["tab"])
         if model == "thrombectomy":
-            n, a, pct = nihss_share([team])
             st.markdown(
-                f"**{pct:.1f}%** of this team's ambulance admissions ({n:,} of "
-                f"{a:,}) had an ischaemic stroke with NIHSS > 5, the patients this "
-                f"model covers (all teams: {nihss_share([])[2]:.1f}%). Results are per "
-                f"1,000 of these patients.")
+                f"Patients arriving by ambulance with ischaemic stroke and NIHSS > 5, "
+                f"the patients this model covers: {nihss_text([team])} for this team "
+                f"(all teams: {nihss_text([])}). Results are per 1,000 of these "
+                f"patients.")
         by_scenario = results.set_index("scenario")
         base, best = by_scenario.loc["base"], by_scenario.iloc[-1]
         # Headline: now, and with every change together
@@ -523,7 +557,11 @@ with st.expander("How the model works"):
 **Data.** {info['admissions']:,} admissions arriving by ambulance at
 {info['stroke_teams']} stroke teams in England and Wales, {years[0]} to
 {years[-1]} (Sentinel Stroke National Audit Programme), at teams with at least
-{info['min_admissions']} such admissions.
+{info['min_admissions']} such admissions. These are
+{100 * info['admissions'] / info['all_admissions']:.1f}% of the
+{info['all_admissions']:,} admissions at these teams; patients arriving by
+other means are not modelled, as the pathway modelled starts with an ambulance
+arrival (as in SAMueL-2).
 
 **Thrombolysis model.** For each team, patients pass through the pathway:
 onset time known; arrival within 4 hours of onset; scan within 4 hours of
@@ -549,7 +587,8 @@ patients. Scenarios:
 - **Ambulance:** median onset-to-arrival {tl['ambo_saving_mins']} minutes shorter.
 
 **Thrombectomy model.** Patients with ischaemic stroke and NIHSS > 5
-({mt['patients']:,} patients, {100 * mt['patients'] / info['admissions']:.1f}% of
+({mt['patients']:,} patients arriving by ambulance: {100 * mt['patients'] / info['admissions']:.1f}% of
+ambulance admissions and {100 * mt['patients'] / info['all_admissions']:.1f}% of all
 admissions; {mt['eligible']:,} arriving within
 {mt['arrival_window_mins'] // 60} hours of known onset, who are the only ones
 who can be treated in the model), counted at the team they first arrived at.
@@ -609,11 +648,13 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             st.subheader(f"All scenarios for team {team}")
         else:
             st.subheader(f"All scenarios for {team[0].lower() + team[1:]}")
+        _n, _a, _pct = ambulance_share(selected_teams)
+        st.markdown(f"Ambulance admissions: **{_n:,}**, {_pct:.1f}% of all "
+                    f"{_a:,} admissions.")
         if model == "thrombectomy":
-            n, a, pct = nihss_share(selected_teams)
             st.markdown(
-                f"Ischaemic stroke with NIHSS > 5: **{pct:.1f}%** of ambulance "
-                f"admissions ({n:,} of {a:,}). Results are per 1,000 of these patients.")
+                f"Ischaemic stroke with NIHSS > 5, arriving by ambulance: "
+                f"{nihss_text(selected_teams)}. Results are per 1,000 of these patients.")
 
         c1, c2 = st.columns(2)
         for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),
