@@ -161,11 +161,18 @@ def scenario_chart(results, metric, label, fmt, colour):
     """Bar chart of one metric by scenario, with 95% intervals across trials.
 
     Scenarios are listed down the y axis so their (sometimes long) combined
-    names stay readable. Current practice is grey so changes stand out."""
+    names stay readable. Current practice is grey so changes stand out. Each
+    bar is labelled with its value and, for changed scenarios, the change from
+    current practice (as in the SAMueL-2 app), and a dashed line marks current
+    practice, so the gain from each change can be read without the table."""
     df = results[["scenario_label", f"{metric}_mean", f"{metric}_low_95",
                   f"{metric}_high_95"]].copy()
     df.columns = ["scenario", "mean", "low", "high"]
     df["is_base"] = df["scenario"] == SCENARIO_PARTS["base"]
+    base_value = df.loc[df["is_base"], "mean"].iloc[0]
+    df["text"] = [
+        f"{m:{fmt}}" if is_base else f"{m:{fmt}} ({m - base_value:+{fmt}})"
+        for m, is_base in zip(df["mean"], df["is_base"])]
     order = list(df["scenario"])
     # Vega cuts labels at 180 px by default, which hid the combined scenario
     # names; allow room for the longest ("Speed + Onset known + ...")
@@ -174,7 +181,10 @@ def scenario_chart(results, metric, label, fmt, colour):
     bars = alt.Chart(df).mark_bar().encode(
         # Bracketed units on a second line: in a half-width chart the full
         # title is wider than the chart and Vega cuts it off
-        y=y, x=alt.X("mean:Q", title=label.replace(" (", "\n(").split("\n")),
+        # Extra room on the right for the value labels; the axis still starts
+        # at zero, as bar lengths are compared
+        y=y, x=alt.X("mean:Q", title=label.replace(" (", "\n(").split("\n"),
+                     scale=alt.Scale(domain=[0, 1.35 * df["high"].max()])),
         color=alt.condition("datum.is_base", alt.value(BASE_COLOUR), alt.value(colour)),
         tooltip=[alt.Tooltip("scenario:N", title="Scenario"),
                  alt.Tooltip("mean:Q", title="Mean", format=fmt),
@@ -182,7 +192,13 @@ def scenario_chart(results, metric, label, fmt, colour):
                  alt.Tooltip("high:Q", title="95% interval, high", format=fmt)])
     errors = alt.Chart(df).mark_rule(color="black").encode(
         y=y, x="low:Q", x2="high:Q")
-    return alt.layer(bars, errors).properties(height=32 * len(df) + 20)
+    # Labels just beyond the end of each interval line, so they never overlap it
+    labels = alt.Chart(df).mark_text(align="left", dx=4, fontSize=12).encode(
+        y=y, x="high:Q", text="text:N")
+    base_line = alt.Chart(pd.DataFrame({"x": [base_value]})).mark_rule(
+        color="#555555", strokeDash=[4, 3]).encode(x="x:Q")
+    return alt.layer(bars, errors, base_line, labels).properties(
+        height=32 * len(df) + 20)
 
 
 def results_table(results, metrics):
@@ -678,8 +694,10 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                                 width="stretch")
         st.caption(
             f"Bars are means of {info['trials']} simulation runs; lines show the "
-            f"95% interval across runs (simulation variation only). Outcomes are "
-            f"compared with no treatment, per 1,000 {spec['population']}.")
+            f"95% interval across runs (simulation variation only). Labels show "
+            f"each value and, in brackets, the change from current practice (dashed "
+            f"line); for percentages the change is in percentage points. Outcomes "
+            f"are compared with no treatment, per 1,000 {spec['population']}.")
         st.markdown("**Scenarios**\n\n" + scenario_definitions(model, info))
 
         st.subheader("All results")
