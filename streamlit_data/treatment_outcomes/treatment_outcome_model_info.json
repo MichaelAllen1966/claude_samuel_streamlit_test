@@ -7,7 +7,8 @@
     "afib_anticoagulant",
     "onset_to_arrival_time",
     "arrival_to_scan_time",
-    "atrial_fibrillation"
+    "atrial_fibrillation",
+    "diabetes"
   ],
   "ethnicities": [
     "Asian",
@@ -30,6 +31,7 @@
     "onset_to_arrival_time",
     "arrival_to_scan_time",
     "atrial_fibrillation",
+    "diabetes",
     "ethnicity_Asian",
     "ethnicity_Black",
     "ethnicity_Mixed",
@@ -62,6 +64,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Late arrival": {
@@ -72,6 +75,7 @@
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Mild stroke": {
@@ -82,6 +86,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Prior disability": {
@@ -92,6 +97,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Age 80+": {
@@ -102,6 +108,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Mild stroke + Prior disability": {
@@ -112,6 +119,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Mild stroke + Age 80+": {
@@ -122,6 +130,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Mild stroke + Late arrival": {
@@ -132,6 +141,7 @@
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Prior disability + Age 80+": {
@@ -142,6 +152,7 @@
       "onset_to_arrival_time": 90,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     },
     "Prior disability + Late arrival": {
@@ -152,6 +163,7 @@
       "onset_to_arrival_time": 225,
       "arrival_to_scan_time": 15,
       "atrial_fibrillation": 0,
+      "diabetes": 0,
       "ethnicity": "White"
     }
   },
@@ -160,27 +172,27 @@
     2020,
     2025
   ],
-  "n_rounds": 684,
+  "n_rounds": 928,
   "hyperparameters": {
-    "max_depth": 4.0,
-    "learning_rate": 0.02785179858285152,
-    "min_child_weight": 34.66136849182938,
-    "subsample": 0.553563413361722,
-    "colsample_bytree": 0.6687630794388201,
-    "reg_lambda": 2.646170548776807,
-    "gamma": 0.1875046012009686
+    "max_depth": 3.0,
+    "learning_rate": 0.03345007489242942,
+    "min_child_weight": 40.03703371052562,
+    "subsample": 0.659701012542639,
+    "colsample_bytree": 0.7553085577888398,
+    "reg_lambda": 1.0002310859320847,
+    "gamma": 0.666516986090268
   },
   "tuning": {
     "n_trials": 75.0,
-    "starting_validation_loss": 0.6538683256435839,
-    "best_validation_loss": 0.6534701517332533,
-    "best_trial": 69.0
+    "starting_validation_loss": 0.652935296473905,
+    "best_validation_loss": 0.6525868540474308,
+    "best_trial": 49.0
   },
   "cross_validated_performance": {
-    "log_loss": 0.6545441478348579,
+    "log_loss": 0.6535496723049157,
     "log_loss_baseline": 0.9094638162201099,
-    "auc_0": 0.8480285127363496,
-    "auc_1": 0.778537720844169,
-    "auc_2": 0.8739158919280048
+    "auc_0": 0.8486504427763607,
+    "auc_1": 0.7792426574017272,
+    "auc_2": 0.8743713099850857
   }
 }

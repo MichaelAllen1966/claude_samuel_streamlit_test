@@ -36,7 +36,7 @@ MRS_LABELS = {0: "0: no symptoms", 1: "1: no significant disability",
 # Ages are stored as the midpoint of 5-year bands, as in the audit data
 AGE_BANDS = [37.5, 42.5, 47.5, 52.5, 57.5, 62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5]
 # Toggles need True/False; the prototypes store 0/1
-TOGGLES = ["afib_anticoagulant", "atrial_fibrillation"]
+TOGGLES = ["afib_anticoagulant", "atrial_fibrillation", "diabetes"]
 
 
 # ---------------------------------------------------------------------------
@@ -110,6 +110,9 @@ if st.session_state.get("to_prototype") not in PROTOTYPES or "to_ivt_band" not i
     st.session_state["to_prototype"] = DEFAULT_PROTOTYPE
     set_patient(DEFAULT_PROTOTYPE)
 
+# Inputs added after some prototypes were saved start as "no"
+st.session_state.setdefault("to_diabetes", False)
+
 with st.sidebar:
     # Treatment times first: they are what users change most. NIHSS is read from
     # session state because its slider comes later in the sidebar.
@@ -134,6 +137,7 @@ with st.sidebar:
                  format_func=lambda e: "Other or not known" if e == "Other/NK" else e)
     st.toggle("Atrial fibrillation", key="to_atrial_fibrillation")
     st.toggle("Taking anticoagulants for atrial fibrillation", key="to_afib_anticoagulant")
+    st.toggle("Diabetes", key="to_diabetes")
 
 
 ivt_band = st.session_state["to_ivt_band"]
