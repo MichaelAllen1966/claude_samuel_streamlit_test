@@ -14,6 +14,7 @@ import pydeck as pdk
 import streamlit as st
 from scipy import stats as sps
 
+from app_utils.plain_english import show_summary
 from app_utils.descriptive_stats_definitions import (
     FUNNEL_RATES,
     HEADLINE_STATS,
@@ -387,10 +388,8 @@ st.session_state.setdefault("selected_groups", [NATIONAL])
 st.session_state.setdefault("map_version", 0)
 
 st.title("Descriptive statistics")
-st.markdown(
-    "Compare stroke teams' performance, including the use and timing of "
-    "thrombolysis and thrombectomy, and the characteristics of their patients."
-)
+# Plain English summary first; it replaces the page's own introduction
+show_summary("descriptive_stats")
 st.markdown(
     "**How to use this page.** 1) Choose years and stroke teams below, or click "
     "teams on the map. 2) Read the tables: England & Wales is always shown, for "

@@ -22,6 +22,7 @@ import xgboost as xgb
 from app_utils.treatment_outcome_model import (
     LAST_THROMBECTOMY_BAND, LAST_THROMBOLYSIS_BAND, align_times, band_label, band_start,
     predict_banded)
+from app_utils.plain_english import show_summary
 from app_utils.prototypes import DEFAULT_PROTOTYPE, rename_prototypes
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "treatment_outcomes"
@@ -176,22 +177,15 @@ patient = align_times(patient, ivt_band + 15, None, info["assumed_minutes"])
 # ---------------------------------------------------------------------------
 
 st.title("Outcomes after thrombolysis and thrombectomy")
-st.markdown(
-    "A machine learning model predicts a patient's likely outcome when they leave "
-    "hospital, with no treatment, with thrombolysis (clot-dissolving medicine), with "
-    "thrombectomy (mechanical clot removal), or with both. Set the patient's details "
-    "and the treatment times in the sidebar."
-)
+# Plain English summary first; it replaces the page's own introduction and
+# caution, which said the same
+show_summary("treatment_outcomes")
 st.markdown(
     "**How to use this page.** Set the patient's details and the treatment times in "
     "the sidebar. Each bar shows the chance of each outcome at discharge with one "
     "treatment option. Compare the green (independent) part of the bars to see how "
     "much each treatment might help; move the treatment times later to see the "
     "effect of delay."
-)
-st.caption(
-    "Predictions show what happened to similar patients in national audit data. They "
-    "are not proven treatment effects: see *About the model* at the foot of the page."
 )
 
 

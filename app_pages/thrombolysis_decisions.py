@@ -20,6 +20,7 @@ import pandas as pd
 import streamlit as st
 import xgboost as xgb
 
+from app_utils.plain_english import show_summary
 from app_utils.prototypes import DEFAULT_PROTOTYPE, display_name, rename_prototypes
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "thrombolysis"
@@ -205,23 +206,15 @@ onset_to_scan = patient["onset_to_arrival_time"] + patient["arrival_to_scan_time
 # ---------------------------------------------------------------------------
 
 st.title("Thrombolysis decisions")
-st.markdown(
-    "The model predicts how likely any stroke team would be to give thrombolysis "
-    "(clot-dissolving treatment) to any patient. Giving every team the same "
-    "patient lets us compare teams' decision-making. Set the patient's details "
-    "in the sidebar."
-)
+# Plain English summary first; it replaces the page's own introduction and
+# caution, which said the same
+show_summary("thrombolysis_decisions")
 st.markdown(
     "**How to use this page.** 1) In the sidebar, choose a patient prototype or set "
     "the patient's details. 2) See how many teams would give thrombolysis to this "
     "patient, and how likely each team is to do so. 3) See the patient's likely "
     "outcome at discharge with and without thrombolysis. If teams differ widely for "
     "the same patient, the difference is in decision-making, not in the patient."
-)
-st.caption(
-    f"Predictions describe how teams treated similar patients in "
-    f"{t_info['cohort_years'][0]} to {t_info['cohort_years'][1]}. They are not a "
-    f"recommendation for an individual patient."
 )
 
 with st.expander("Data used to make the model"):

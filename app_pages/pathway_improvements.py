@@ -25,6 +25,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from app_utils.plain_english import show_summary
+
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "pathway"
 ALL_TEAMS = "All teams combined"   # Label used in the results files
 
@@ -472,14 +474,8 @@ GROUPS = {info["group_labels"]["mt_centre"]: True,
 # units separately; the label shows each team's type
 teams = sorted(team_is_mtc.index, key=lambda t: (not team_is_mtc[t], t))
 st.title("Pathway improvements")
-st.markdown(
-    "What would happen to the use of thrombolysis and thrombectomy, and to "
-    "patients' outcomes, if the emergency stroke pathway changed? Each stroke "
-    "team's current pathway is estimated from audit data and simulated; the "
-    "simulation is then re-run with changes to the pathway, alone and combined. "
-    "Choose a team to see its possible improvements, or choose all teams, "
-    "thrombectomy centres or IVT-only units combined."
-)
+# Plain English summary first; it replaces the page's own introduction
+show_summary("pathway_improvements")
 _n, _a, _pct = ambulance_share([])
 st.markdown(
     f"**Ambulance arrivals only.** The models cover patients who arrived by "
@@ -487,15 +483,14 @@ st.markdown(
     f"{info['years'][0]} to {info['years'][-1]}. Patients arriving by other means "
     f"are not included, so all rates and results are per ambulance admission.")
 st.markdown(
-    "**How to read this page.** The model replays each team's patients through the "
-    "emergency pathway (onset, arrival, scan, treatment) many times, using that "
-    "team's own times and rates. Each scenario changes one or more steps. The key "
+    "**How to read this page.** Each scenario changes one or more steps of the "
+    "pathway. The key "
     "result is **additional patients with a good outcome per 1,000**: how many more "
     "patients would leave hospital with little or no disability (mRS 0-1 for "
     "thrombolysis; mRS 0-2, independent, for thrombectomy) than with no treatment. "
     "Compare a scenario with *Current practice* to see the gain from that change. "
-    "Results show where improvement could help most patients; they are not a "
-    "forecast for any individual patient."
+    "Choose all teams, thrombectomy centres or IVT-only units combined, or a single "
+    "team, below."
 )
 
 # The team picker is the first thing on the page, as the page is mainly used to
