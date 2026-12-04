@@ -39,9 +39,13 @@ pages = [
         title="Outcomes after treatment",
         icon=":material/healing:",
     ),
-    # Not live yet, so left out of the navigation for now (their placeholder
-    # scripts stay in app_pages/): app_pages/pathway_improvements.py
-    # (Pathway improvements) and app_pages/health_economics.py (Health economics)
+    st.Page(
+        "app_pages/pathway_improvements.py",
+        title="Pathway improvements",
+        icon=":material/timeline:",
+    ),
+    # Not live yet, so left out of the navigation for now (its placeholder
+    # script stays in app_pages/): app_pages/health_economics.py (Health economics)
 ]
 
 # Build the sidebar navigation and run whichever page is selected
@@ -105,7 +109,7 @@ with st.container(key="page_banner"):
     # Disclaimer on every page, so no result is read as clinical advice
     st.warning(
         "**These results are not intended as a clinical decision aid.** They are for "
-        "research and education purposes only.",
+        "education and service improvement purposes only.",
         icon=":material/warning:",
     )
 

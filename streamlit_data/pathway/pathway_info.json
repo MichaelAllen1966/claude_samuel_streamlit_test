@@ -1,0 +1,72 @@
+{
+  "created": "2026-12-04",
+  "years": [
+    2024,
+    2025
+  ],
+  "trials": 30,
+  "seed": 42,
+  "ambulance_only": true,
+  "min_admissions": 100,
+  "selection_flow": [
+    {
+      "step": "All records",
+      "records": 452863,
+      "stroke_teams": 116
+    },
+    {
+      "step": "Years 2024-2025",
+      "records": 156859,
+      "stroke_teams": 112
+    },
+    {
+      "step": "Arrived by ambulance",
+      "records": 116822,
+      "stroke_teams": 112
+    },
+    {
+      "step": "Stroke teams with at least 100 records",
+      "records": 116822,
+      "stroke_teams": 112
+    }
+  ],
+  "admissions": 116822,
+  "stroke_teams": 112,
+  "iqr_multiplier": 1.5,
+  "thrombolysis": {
+    "benchmark_teams": 25,
+    "benchmark_patients": 48984,
+    "cv_auc_mean": 0.9002183339030395,
+    "cv_auc_min": 0.8967160832800077,
+    "cv_auc_max": 0.9057677193122933,
+    "pooled_prop_lvo": 0.2937249666221629,
+    "speed_target_mins": 15,
+    "speed_scan_within_4hrs_pct": 95.0,
+    "onset_known_target_pct": 87.74616850631303,
+    "ambo_saving_mins": 15,
+    "allowed_onset_to_needle": 270,
+    "values_pulled_in": 26,
+    "teams_pulled_in": 20
+  },
+  "thrombectomy": {
+    "patients": 46475,
+    "eligible": 25676,
+    "arrival_window_mins": 360,
+    "mt_centres": 25,
+    "ivt_only_units": 87,
+    "mt_rate_mt_centres_pct": 23.418557196014884,
+    "onset_known_target_pct": 90.03312863606982,
+    "net_delay_target_mins": 42.75,
+    "net_delay_pooled_mins": 62.0,
+    "median_atp_mt_centres": 129.0,
+    "median_atp_ivt_only": 225.0,
+    "ivt_given_mt_pct": 75.0,
+    "net_delay_fences": [
+      -14.25,
+      137.75
+    ],
+    "ivt_only_with_own_net_delay": 80,
+    "values_pulled_in": 29,
+    "teams_pulled_in": 25
+  }
+}

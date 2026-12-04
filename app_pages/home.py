@@ -40,8 +40,10 @@ PAGES = [
      f"{model_years('treatment_outcomes/treatment_outcome_model_info.json')} admissions.",
      True),
     ("app_pages/pathway_improvements.py", "Pathway improvements", ":material/timeline:",
-     "Explore how faster and more consistent stroke pathways could change "
-     "thrombolysis use and outcomes.", False),
+     "Simulate how faster treatment, better recording of onset time, benchmark "
+     "thrombolysis decisions and quicker access to thrombectomy could change "
+     "treatment use and patient outcomes, nationally and for each team. "
+     "*Experimental: under development.*", True),
     ("app_pages/health_economics.py", "Health economics", ":material/payments:",
      "Estimate the health and cost consequences of changes to stroke care.", False),
 ]

@@ -1,0 +1,56 @@
+model,stroke_team,parameter,label,unit,original,adjusted,low_fence,high_fence
+thrombolysis,SHA,known_arrival_within_4hrs,Arrival within 4 hours (of known onset),%,27.632,28.731,28.731,80.103
+thrombolysis,YEH,known_arrival_within_4hrs,Arrival within 4 hours (of known onset),%,25.628,28.731,28.731,80.103
+thrombolysis,GOE,onset_arrival_mins_mu,"Onset-to-arrival, median",minutes,149.871,135.355,90.971,135.355
+thrombolysis,QJK,onset_arrival_mins_mu,"Onset-to-arrival, median",minutes,136.515,135.355,90.971,135.355
+thrombolysis,HPD,onset_arrival_mins_mu,"Onset-to-arrival, median",minutes,137.131,135.355,90.971,135.355
+thrombolysis,KGH,onset_arrival_mins_mu,"Onset-to-arrival, median",minutes,138.868,135.355,90.971,135.355
+thrombolysis,TBP,onset_arrival_mins_sigma,"Onset-to-arrival, spread (log SD)",log SD,0.669,0.592,0.342,0.592
+thrombolysis,GFI,scan_within_4_hrs,Scanned within 4 hours of arrival,%,90.674,91.052,91.052,101.939
+thrombolysis,FIX,scan_within_4_hrs,Scanned within 4 hours of arrival,%,90.547,91.052,91.052,101.939
+thrombolysis,DLB,arrival_scan_arrival_mins_mu,"Arrival-to-scan, median",minutes,6.556,10.014,10.014,48.958
+thrombolysis,GOE,arrival_scan_arrival_mins_mu,"Arrival-to-scan, median",minutes,6.596,10.014,10.014,48.958
+thrombolysis,QER,arrival_scan_arrival_mins_mu,"Arrival-to-scan, median",minutes,4.527,10.014,10.014,48.958
+thrombolysis,DLB,arrival_scan_arrival_mins_sigma,"Arrival-to-scan, spread (log SD)",log SD,1.547,1.327,0.34,1.327
+thrombolysis,HSI,arrival_scan_arrival_mins_sigma,"Arrival-to-scan, spread (log SD)",log SD,1.341,1.327,0.34,1.327
+thrombolysis,LMH,eligible,Thrombolysis if scanned within 4 hours of onset,%,16.0,20.334,20.334,54.459
+thrombolysis,RVC,eligible,Thrombolysis if scanned within 4 hours of onset,%,61.238,54.459,20.334,54.459
+thrombolysis,YEH,eligible,Thrombolysis if scanned within 4 hours of onset,%,59.091,54.459,20.334,54.459
+thrombolysis,EOM,scan_needle_mins_mu,"Scan-to-thrombolysis, median",minutes,10.178,15.093,15.093,71.968
+thrombolysis,EUB,scan_needle_mins_mu,"Scan-to-thrombolysis, median",minutes,14.439,15.093,15.093,71.968
+thrombolysis,EOM,scan_needle_mins_sigma,"Scan-to-thrombolysis, spread (log SD)",log SD,1.07,0.996,0.247,0.996
+thrombolysis,XGW,scan_needle_mins_sigma,"Scan-to-thrombolysis, spread (log SD)",log SD,1.005,0.996,0.247,0.996
+thrombolysis,GOE,benchmark_ratio,Benchmark / observed thrombolysis ratio,ratio,2.0,1.723,0.694,1.723
+thrombolysis,LMH,benchmark_ratio,Benchmark / observed thrombolysis ratio,ratio,1.848,1.723,0.694,1.723
+thrombolysis,FTQ,benchmark_ratio,Benchmark / observed thrombolysis ratio,ratio,1.899,1.723,0.694,1.723
+thrombolysis,YZR,benchmark_ratio,Benchmark / observed thrombolysis ratio,ratio,1.774,1.723,0.694,1.723
+thrombolysis,RVN,benchmark_ratio,Benchmark / observed thrombolysis ratio,ratio,1.932,1.723,0.694,1.723
+thrombectomy,LMH,p_ivt_given_no_mt,Thrombolysis without thrombectomy (arrivals within 6 hours),%,21.519,22.645,22.645,68.058
+thrombectomy,EUB,p_ivt_given_no_mt,Thrombolysis without thrombectomy (arrivals within 6 hours),%,68.342,68.058,22.645,68.058
+thrombectomy,RVC,p_ivt_given_no_mt,Thrombolysis without thrombectomy (arrivals within 6 hours),%,71.186,68.058,22.645,68.058
+thrombectomy,XJW,ota_mu,"Onset-to-arrival (thrombectomy patients), median",minutes,163.273,151.391,75.815,151.391
+thrombectomy,VTG,ota_mu,"Onset-to-arrival (thrombectomy patients), median",minutes,64.887,75.815,75.815,151.391
+thrombectomy,KAV,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.909,0.724,0.353,0.724
+thrombectomy,OJA,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.798,0.724,0.353,0.724
+thrombectomy,TBP,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.73,0.724,0.353,0.724
+thrombectomy,JVL,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,1.285,0.724,0.353,0.724
+thrombectomy,SLQ,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.919,0.724,0.353,0.724
+thrombectomy,AGD,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.792,0.724,0.353,0.724
+thrombectomy,JQG,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,1.117,0.724,0.353,0.724
+thrombectomy,SIV,ota_sigma,"Onset-to-arrival (thrombectomy patients), spread (log SD)",log SD,0.743,0.724,0.353,0.724
+thrombectomy,KTO,otn_mu,"Onset-to-thrombolysis, median",minutes,132.547,134.683,134.683,207.376
+thrombectomy,WVD,otn_mu,"Onset-to-thrombolysis, median",minutes,224.263,207.376,134.683,207.376
+thrombectomy,QBE,otn_mu,"Onset-to-thrombolysis, median",minutes,219.673,207.376,134.683,207.376
+thrombectomy,SHA,otn_mu,"Onset-to-thrombolysis, median",minutes,210.958,207.376,134.683,207.376
+thrombectomy,QJK,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.2,0.241,0.241,0.47
+thrombectomy,AGD,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.477,0.47,0.241,0.47
+thrombectomy,YZR,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.24,0.241,0.241,0.47
+thrombectomy,QVM,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,408.0,137.75,-14.25,137.75
+thrombectomy,STK,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,173.0,137.75,-14.25,137.75
+thrombectomy,OJA,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,-20.0,-14.25,-14.25,137.75
+thrombectomy,TBP,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,175.0,137.75,-14.25,137.75
+thrombectomy,EUB,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,-22.0,-14.25,-14.25,137.75
+thrombectomy,JHD,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,194.0,137.75,-14.25,137.75
+thrombectomy,MTU,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,294.5,137.75,-14.25,137.75
+thrombectomy,NXQ,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,146.0,137.75,-14.25,137.75
+thrombectomy,WYX,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,153.0,137.75,-14.25,137.75

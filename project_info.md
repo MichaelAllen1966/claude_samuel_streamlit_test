@@ -52,7 +52,7 @@ app.py                           # Entry point: page config and navigation
 app_pages/
     descriptive_stats.py         # 1. Descriptive stats for all teams
     thrombolysis_decisions.py    # 2. Comparison of thrombolysis decisions between teams
-    pathway_improvements.py      # 3. Pathway improvements
+    pathway_improvements.py      # 3. Pathway improvements (thrombolysis and thrombectomy simulation)
     health_economics.py          # 4. Health Economics
 ```
 
@@ -60,7 +60,7 @@ Pages are in `app_pages/` (not `pages/`) to avoid Streamlit's older automatic pa
 
 Run locally: `conda activate sam3-streamlit` then `streamlit run app.py`.
 
-Status: all four pages are placeholders.
+Status: Health economics is still a placeholder (not in the navigation); the other pages are live.
 
 ## Data processing (local only)
 
@@ -79,3 +79,13 @@ Scripts in `data_processing/` read patient-level data from `data/` and write agg
 - Results: tabs for Headline (11 key measures) and each section. All England & Wales is always shown as a reference column. Medians shown with IQR in one cell. "<10" = withheld (fewer than 10 patients, from the `suppressed` column); "–" = not recorded. Definitions under each table.
 - Downloads: selected teams/years (all statistics, raw values), all teams and years, and a data dictionary.
 - Figures: strip plots of all teams for chosen measures (selected teams in red, national value as dashed line); funnel plots for thrombolysis/thrombectomy rates with 95% and 99.8% control limits, by default widened for overdispersion using Spiegelhalter (2005) additive random effects with z-scores winsorised at 10% (toggle to switch off; no case-mix adjustment); one feature over time; relation between two features with an optional OLS regression line, 95% confidence band, and slope (95% CI), r, R² and p across teams (scipy).
+
+## Pathway improvements page
+
+Methods are those of the SAMueL-3 notebook `8_clinical_pathway_simulation/01_pathway_improvement.ipynb` (https://github.com/samuel-book/samuel-3), with the same settings (2024-2025, ambulance arrivals, teams with at least 100 admissions, 30 trials, seed 42). Its modules are copied into `data_processing/pathway_utils/` (without the matplotlib `plotting` module); keep them in step with that repository.
+
+- `data_processing/make_pathway_results.py` (local only; needs the `stroke-outcome` package) runs both models and writes `streamlit_data/pathway/`: `thrombolysis_results.csv`, `thrombectomy_results.csv` (mean and 95% interval across trials by scenario, for all teams combined and each team), `thrombolysis_parameters.csv`, `thrombectomy_parameters.csv` (team parameters as simulated, readable units), `outlier_adjustments.csv` and `pathway_info.json`. Extra inputs in `data/`: `stroke_hospitals_2025.csv`, `inter_hospital_pivoted_time.csv` and `stroke_team_id_map.csv` (copied from the samuel-3 data folders).
+- Teams are anonymised with the codes in `stroke_team_id_map.csv` (as on the Thrombolysis decisions page). The script stops if a real team name or a patient-level column would be saved.
+- **Outliers:** before simulation, team parameters are pulled in to the Tukey fences (Q1 - 1.5 x IQR, Q3 + 1.5 x IQR; `pathway_utils/outliers.py`). Thrombolysis model: proportions, log-normal time parameters and the benchmark ratio. Thrombectomy model: proportions and time parameters (team estimates only, not pooled fallbacks); thrombectomy rate and arrival-to-puncture fences within MT centres and IVT-only units separately; net delay by the notebook's own 1.5 x IQR cap. Every change is saved and labelled in the app (summary box, note for an affected team, diamonds on the parameter strip plots, full table).
+- The page shows an "Experimental - under development" banner at the top.
+- The app does not run simulations: it only reads the files above, so no new app packages are needed.
