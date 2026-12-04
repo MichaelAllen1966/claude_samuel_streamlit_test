@@ -112,7 +112,7 @@ with st.container(key="page_banner"):
     # Disclaimer on every page, so no result is read as clinical advice
     st.warning(
         "**These results are not intended as a clinical decision aid.** They are for "
-        "research and teaching purposes only.",
+        "research and education purposes only.",
         icon=":material/warning:",
     )
 
