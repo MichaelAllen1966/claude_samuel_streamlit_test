@@ -46,6 +46,12 @@ PAGES = [
      "nationally and for each team.", True),
 ]
 
+# Link to the plain-language overview first, directly under the banner, so new
+# users see it before anything else
+st.page_link("app_pages/plain_english_summary.py",
+             label="New to the app? Read the Plain English summary",
+             icon=":material/menu_book:")
+
 st.markdown(
     "SAMueL-3 uses national stroke audit data and machine learning to understand "
     "variation in stroke care between hospitals in England and Wales, and how care "
@@ -59,10 +65,6 @@ st.markdown(
     "data: they describe what happened in practice, not what should happen for an "
     "individual patient."
 )
-# Point new users to the overview before the page cards
-st.page_link("app_pages/plain_english_summary.py",
-             label="New to the app? Read the Plain English summary",
-             icon=":material/menu_book:")
 
 # Two cards per row keeps each description short and easy to scan
 st.subheader("Pages")
