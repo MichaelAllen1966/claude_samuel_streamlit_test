@@ -57,4 +57,11 @@ pg = st.navigation(pages)
 # SAMueL banner at the top of every page, drawn here once rather than in each page
 st.image(str(ASSETS / "samuel_banner.svg"), width=220)
 
+# Disclaimer on every page, so no result is read as clinical advice
+st.warning(
+    "**These results are not intended as a clinical decision aid.** They are for "
+    "research and teaching purposes only.",
+    icon=":material/warning:",
+)
+
 pg.run()
