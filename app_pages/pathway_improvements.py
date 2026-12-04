@@ -198,7 +198,10 @@ def scenario_chart(results, metric, label, fmt, colour):
     base_line = alt.Chart(pd.DataFrame({"x": [base_value]})).mark_rule(
         color="#555555", strokeDash=[4, 3]).encode(x="x:Q")
     return alt.layer(bars, errors, base_line, labels).properties(
-        height=32 * len(df) + 20)
+        height=32 * len(df) + 20,
+        title=alt.TitleParams(
+            f"Black lines: 95% interval across {info['trials']} simulation runs",
+            fontSize=12, fontWeight="normal", color="#555555", anchor="start"))
 
 
 def results_table(results, metrics):
@@ -693,11 +696,17 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             column.altair_chart(scenario_chart(results, metric, label, fmt, colour),
                                 width="stretch")
         st.caption(
-            f"Bars are means of {info['trials']} simulation runs; lines show the "
-            f"95% interval across runs (simulation variation only). Labels show "
+            f"Bars are means of {info['trials']} simulation runs. Labels show "
             f"each value and, in brackets, the change from current practice (dashed "
             f"line); for percentages the change is in percentage points. Outcomes "
             f"are compared with no treatment, per 1,000 {spec['population']}.")
+        st.markdown(
+            f"**Error bars** (black lines): the range containing 95% of the "
+            f"{info['trials']} simulation runs. They show how much the result varies "
+            f"from run to run because of chance in the simulation. If two scenarios' "
+            f"error bars do not overlap, the difference between them is not due to "
+            f"that chance. They do not include uncertainty in the audit data or in "
+            f"the models, so the true uncertainty is larger.")
         st.markdown("**Scenarios**\n\n" + scenario_definitions(model, info))
 
         st.subheader("All results")
