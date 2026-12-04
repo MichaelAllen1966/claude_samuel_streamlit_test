@@ -72,6 +72,19 @@ OUTCOMES = info["outcomes"]
 # differ only in onset-time precision, not a model input, are left out by notebook 03.)
 PROTOTYPES = {name: p for name, p in rename_prototypes(info["prototypes"]).items()
               if "Late arrival" not in name}
+# Extra prototypes for this page only: a severe stroke (NIHSS 20), with and without
+# prior disability (mRS 2), each otherwise the same as the default prototype.
+# Defined here rather than in the notebooks: prototypes are model inputs only, so
+# adding them needs no retraining.
+_base = PROTOTYPES[DEFAULT_PROTOTYPE]
+EXTRA_PROTOTYPES = {
+    "Severe stroke": {**_base, "stroke_severity": 20},
+    "Severe stroke + Prior disability": {**_base, "stroke_severity": 20, "prior_disability": 2},
+}
+# Shown straight after the default prototype
+_names = list(PROTOTYPES)
+PROTOTYPES = {name: PROTOTYPES.get(name, EXTRA_PROTOTYPES.get(name))
+              for name in _names[:1] + list(EXTRA_PROTOTYPES) + _names[1:]}
 SCAN_TO_IVT = info["assumed_minutes"]["scan_to_thrombolysis"]
 SCAN_TO_MT = info["assumed_minutes"]["scan_to_thrombectomy"]
 MIN_NIHSS_MT = info["rules"]["min_nihss_for_thrombectomy"]
