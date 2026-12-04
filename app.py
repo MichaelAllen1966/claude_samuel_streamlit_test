@@ -39,16 +39,9 @@ pages = [
         title="Outcomes after treatment",
         icon=":material/healing:",
     ),
-    st.Page(
-        "app_pages/pathway_improvements.py",
-        title="Pathway improvements",
-        icon=":material/timeline:",
-    ),
-    st.Page(
-        "app_pages/health_economics.py",
-        title="Health economics",
-        icon=":material/payments:",
-    ),
+    # Not live yet, so left out of the navigation for now (their placeholder
+    # scripts stay in app_pages/): app_pages/pathway_improvements.py
+    # (Pathway improvements) and app_pages/health_economics.py (Health economics)
 ]
 
 # Build the sidebar navigation and run whichever page is selected

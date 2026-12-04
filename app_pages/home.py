@@ -59,10 +59,14 @@ for row_start in range(0, len(PAGES), 2):
     for column, (script, title, icon, description, available) in zip(
             columns, PAGES[row_start:row_start + 2]):
         with column.container(border=True):
-            st.page_link(script, label=f"**{title}**", icon=icon)   # Bold title
-            # Pages not yet live are shown in grey, so they read as not available
-            st.markdown(description if available
-                        else f":gray[*Coming soon.* {description}]")
+            if available:
+                st.page_link(script, label=f"**{title}**", icon=icon)   # Bold title
+                st.markdown(description)
+            else:
+                # Pages not yet live are not in the navigation, so they cannot be
+                # linked: shown in grey, so they read as not available
+                st.markdown(f":gray[{icon} **{title}**]")
+                st.markdown(f":gray[*Coming soon.* {description}]")
 
 st.subheader("About the data")
 st.markdown(
