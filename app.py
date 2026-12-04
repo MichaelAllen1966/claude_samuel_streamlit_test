@@ -105,15 +105,15 @@ st.html("""
 # than in each page. The keyed container lets the CSS below keep them in view
 # while the page scrolls.
 with st.container(key="page_banner"):
-    # Disclaimer and logo side by side in one row, to take less vertical space
+    # Logo and disclaimer side by side in one row, to take less vertical space
     # than stacking them (the row stays fixed at the top of every page)
-    disclaimer_col, logo_col = st.columns([4, 1], vertical_alignment="center")
+    logo_col, disclaimer_col = st.columns([1, 4], vertical_alignment="center")
+    logo_col.image(str(ASSETS / "samuel_banner.svg"), width=220)
     # Disclaimer on every page, so no result is read as clinical advice
     disclaimer_col.warning(
         "**These results are not intended as a clinical decision aid.** They are for "
         "service improvement and education purposes only.",
         icon=":material/warning:",
     )
-    logo_col.image(str(ASSETS / "samuel_banner.svg"), width=220)
 
 pg.run()
