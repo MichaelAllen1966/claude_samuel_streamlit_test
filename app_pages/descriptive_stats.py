@@ -63,6 +63,25 @@ def format_number(value, fmt):
     return f"{value:.{int(fmt[-1])}f}"
 
 
+def chart_format(col):
+    """d3 number format for a statistic in chart axes and tooltips, matching
+    the precision of the tables. Without it Vega shows the stored values in
+    full (e.g. 7.00000000), which implies more precision than the data have."""
+    fmt = STAT_BY_COLUMN[col].fmt
+    if fmt == "count":
+        return ",.0f"
+    return ".1f" if fmt == "pct" else f".{int(fmt[-1])}f"
+
+
+def chart_step(col):
+    """Smallest meaningful step for a statistic (its last decimal place), so an
+    axis is never ticked more finely than the values are recorded."""
+    fmt = STAT_BY_COLUMN[col].fmt
+    if fmt in ("count", "num0"):
+        return 1.0
+    return 0.1 if fmt == "pct" else 10.0 ** -int(fmt[-1])
+
+
 def format_cell(row, stat):
     """Formatted value: "<10" if withheld, "–" if not recorded."""
     # Withheld values (fewer than MIN_N patients) are shown differently from missing ones
@@ -204,7 +223,7 @@ def strip_plots(stats_year, selected, measures):
         # Random vertical jitter spreads out overlapping teams; the y axis has no meaning
         y = alt.Y("jitter:Q", axis=None, scale=alt.Scale(domain=[-0.2, 1.2]))
         tooltip = [alt.Tooltip("group:N", title="Team"),
-                   alt.Tooltip("value:Q", title=LABEL[col], format=".1f")]
+                   alt.Tooltip("value:Q", title=LABEL[col], format=chart_format(col))]
         # Other teams in grey, with selected teams drawn on top in red
         base = alt.Chart(data).transform_calculate(jitter="random()")
         others = base.transform_filter("!datum.selected").mark_circle(
@@ -529,15 +548,27 @@ feature = st.selectbox("Pick a feature to plot", FEATURES, format_func=LABEL.get
 # The line chart uses single years only (not all years combined)
 single_years = [y for y in all_years if " to " not in y]
 over_time = stats[stats["group"].isin(table_groups) & stats["year"].isin(single_years)]
-chart = alt.Chart(over_time).mark_line(point=True).encode(
+# Let the y-axis fit the data rather than start at 0 (a zero baseline squashes
+# year-to-year changes into a flat line), but pad it by at least two recorded
+# steps each side. Without padding, values that barely change (or not at all,
+# e.g. a median stay of 7 days every year) get an axis ticked in fractions
+# finer than the data are recorded.
+step = chart_step(feature)
+values = over_time[feature].dropna()
+low, high = (values.min(), values.max()) if len(values) else (0, 1)
+pad = max(0.1 * (high - low), 2 * step)
+chart = alt.Chart(over_time).mark_line(
+    # Filled dots the same size as the scatter plot below, so they are easy
+    # to hover over
+    point=alt.OverlayMarkDef(filled=True, size=70)).encode(
     # Horizontal year labels: there are only a few years, so they fit without rotating
     x=alt.X("year:O", title="Year", axis=alt.Axis(labelAngle=0)),
-    # Let the y-axis fit the data rather than start at 0: with a zero baseline,
-    # year-to-year changes (e.g. in length of stay) are squashed into a flat line
     y=alt.Y(f"{feature}:Q", title=LABEL[feature],
-            scale=alt.Scale(zero=False, nice=True)),
+            scale=alt.Scale(zero=False, nice=True, domain=[low - pad, high + pad]),
+            axis=alt.Axis(format=chart_format(feature), tickMinStep=step)),
     color=alt.Color("group:N", title=None, legend=alt.Legend(orient="bottom")),
-    tooltip=["group", "year", alt.Tooltip(f"{feature}:Q", title=LABEL[feature])],
+    tooltip=["group", "year", alt.Tooltip(f"{feature}:Q", title=LABEL[feature],
+                                          format=chart_format(feature))],
 )
 st.altair_chart(chart, width="stretch")
 # Flag the cropped axis so small changes are not over-read
@@ -575,8 +606,8 @@ points = alt.Chart(scatter).mark_circle(size=70, opacity=0.8).encode(
     order=alt.Order("Team type:N", sort="descending"),
     tooltip=[
         alt.Tooltip("group:N", title="Team"),
-        alt.Tooltip(f"{x_feature}:Q", title=x_title),
-        alt.Tooltip(f"{y_feature}:Q", title=y_title),
+        alt.Tooltip(f"{x_feature}:Q", title=x_title, format=chart_format(x_feature)),
+        alt.Tooltip(f"{y_feature}:Q", title=y_title, format=chart_format(y_feature)),
     ],
 )
 # Add the regression band, line and R-squared/p label when requested

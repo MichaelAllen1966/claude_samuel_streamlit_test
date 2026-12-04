@@ -629,11 +629,8 @@ st.info(
     f"**Outlying values pulled in.** Before simulation, each team parameter was "
     f"limited to the range lower quartile − {k} × IQR to upper quartile + {k} × IQR "
     f"across teams (Tukey fences), so a few extreme values (often from small "
-    f"numbers or recording issues) do not dominate the results. "
-    f"Thrombolysis model: {tl['values_pulled_in']} values at {tl['teams_pulled_in']} "
-    f"teams. Thrombectomy model: {mt['values_pulled_in']} values at "
-    f"{mt['teams_pulled_in']} teams. Pulled-in values are shown as ◆ on the "
-    f"parameter plots and listed in full under each tab.",
+    f"numbers or recording issues) do not dominate the results. Pulled-in values "
+    f"are shown as ◆ on the parameter plots and listed in full under each tab.",
     icon=":material/info:")
 
 st.header("Full results")
