@@ -55,7 +55,7 @@ st.html("""<style>
 </style>""")
 with st.container(key="summary_link"):
     st.page_link("app_pages/plain_english_summary.py",
-                 label="**Read the Plain English summary**",
+                 label="**Read a full plain English summary → Here**",
                  icon=":material/menu_book:")
 
 st.markdown(
