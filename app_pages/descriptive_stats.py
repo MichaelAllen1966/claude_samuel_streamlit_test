@@ -530,12 +530,18 @@ feature = st.selectbox("Pick a feature to plot", FEATURES, format_func=LABEL.get
 single_years = [y for y in all_years if " to " not in y]
 over_time = stats[stats["group"].isin(table_groups) & stats["year"].isin(single_years)]
 chart = alt.Chart(over_time).mark_line(point=True).encode(
-    x=alt.X("year:O", title="Year"),
-    y=alt.Y(f"{feature}:Q", title=LABEL[feature]),
+    # Horizontal year labels: there are only a few years, so they fit without rotating
+    x=alt.X("year:O", title="Year", axis=alt.Axis(labelAngle=0)),
+    # Let the y-axis fit the data rather than start at 0: with a zero baseline,
+    # year-to-year changes (e.g. in length of stay) are squashed into a flat line
+    y=alt.Y(f"{feature}:Q", title=LABEL[feature],
+            scale=alt.Scale(zero=False, nice=True)),
     color=alt.Color("group:N", title=None, legend=alt.Legend(orient="bottom")),
     tooltip=["group", "year", alt.Tooltip(f"{feature}:Q", title=LABEL[feature])],
 )
 st.altair_chart(chart, width="stretch")
+# Flag the cropped axis so small changes are not over-read
+st.caption("The y-axis does not start at zero, so it shows changes between years more clearly.")
 
 # --- Relation between two features --------------------------------------------
 st.header("Relation between two features")
