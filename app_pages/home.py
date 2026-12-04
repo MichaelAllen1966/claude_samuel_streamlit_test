@@ -51,7 +51,7 @@ PAGES = [
 # Streamlit draws page links smaller than body text; the keyed container lets
 # this one be shown larger than the paragraphs below it, so it stands out
 st.html("""<style>
-.st-key-summary_link [data-testid="stPageLink"] p { font-size: 22pt; }
+.st-key-summary_link [data-testid="stPageLink"] p { font-size: 20pt; }
 </style>""")
 with st.container(key="summary_link"):
     st.page_link("app_pages/plain_english_summary.py",
