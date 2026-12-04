@@ -128,6 +128,18 @@ def toggle_team_from_chart(chart_key):
     st.session_state["td_chart_version"] += 1
 
 
+def highlight_teams(teams):
+    """Replace the highlighted teams with a whole group in one click, as picking
+    dozens of teams one by one is impractical. The chart is reset so a stale
+    click selection is not applied on top."""
+    st.session_state["td_highlight"] = sorted(teams)
+    st.session_state["td_chart_version"] += 1
+
+
+# More highlighted teams than this are summarised in a table instead of one line
+# each, and drawn without a per-team marker legend, to keep the page readable
+MAX_LISTED_TEAMS = 10
+
 # ---------------------------------------------------------------------------
 # Sidebar: patient details
 # ---------------------------------------------------------------------------
@@ -274,13 +286,35 @@ st.multiselect(
     "Teams to highlight: choose from the list, or click bars on the chart",
     sorted(TEAMS), key="td_highlight",
     format_func=lambda t: f"{t} ★" if t in BENCHMARK else t)
+b1, b2, b3, b4 = st.columns(4)
+b1.button("All teams", on_click=highlight_teams, args=(TEAMS,), width="stretch")
+b2.button("Benchmark teams ★", on_click=highlight_teams, args=(BENCHMARK,),
+          width="stretch")
+b3.button("Non-benchmark teams", on_click=highlight_teams,
+          args=([t for t in TEAMS if t not in BENCHMARK],), width="stretch")
+b4.button("Clear", on_click=highlight_teams, args=([],), width="stretch")
 highlighted = st.session_state["td_highlight"]
 
-for team in highlighted:
-    p = probs[team]
-    star = " ★ (benchmark team)" if team in BENCHMARK else ""
-    verdict = "✔️ would thrombolyse" if p >= THRESHOLD else "❌ would not thrombolyse"
-    st.markdown(f"**Team {team}**{star}: {p:.1%} chance, {verdict}")
+if len(highlighted) <= MAX_LISTED_TEAMS:
+    for team in highlighted:
+        p = probs[team]
+        star = " ★ (benchmark team)" if team in BENCHMARK else ""
+        verdict = "✔️ would thrombolyse" if p >= THRESHOLD else "❌ would not thrombolyse"
+        st.markdown(f"**Team {team}**{star}: {p:.1%} chance, {verdict}")
+else:
+    # Many teams: one summary line, with the detail in a table on request
+    n_yes = int((probs[highlighted] >= THRESHOLD).sum())
+    st.markdown(f"**{len(highlighted)} teams highlighted:** {n_yes} would thrombolyse "
+                f"this patient.")
+    with st.expander("Show highlighted teams"):
+        detail = pd.DataFrame({
+            "Team": highlighted,
+            "Benchmark team": ["★" if t in BENCHMARK else "" for t in highlighted],
+            "Probability (%)": (100 * probs[highlighted]).round(1).values,
+            "Would thrombolyse": ["✔️" if probs[t] >= THRESHOLD else "❌"
+                                  for t in highlighted]})
+        st.dataframe(detail.sort_values("Probability (%)", ascending=False),
+                     hide_index=True, width="stretch")
 
 ranked = probs.sort_values(ascending=False).rename("probability").reset_index()
 ranked.columns = ["team", "probability"]
@@ -342,9 +376,13 @@ if highlighted:
                    .melt(id_vars="index", var_name="team", value_name="probability")
                    .rename(columns={"index": "prototype"}))
     team_points["percent"] = 100 * team_points["probability"]
+    # A marker per team is only readable for a few teams; with many, all are
+    # drawn the same and the tooltip names the team
+    shape = (alt.Shape("team:N", legend=alt.Legend(orient="bottom", title="Highlighted team"))
+             if len(highlighted) <= MAX_LISTED_TEAMS else alt.value("circle"))
     layers.append(alt.Chart(team_points).mark_point(filled=True, size=90, color=RED).encode(
         y=alt.Y("prototype:N", sort=order), x="percent:Q",
-        shape=alt.Shape("team:N", legend=alt.Legend(orient="bottom", title="Highlighted team")),
+        shape=shape,
         tooltip=[alt.Tooltip("team:N", title="Team"),
                  alt.Tooltip("prototype:N", title="Prototype"),
                  alt.Tooltip("percent:Q", title="Probability (%)", format=".1f")]))
