@@ -699,10 +699,9 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             f"Bars are means of {info['trials']} simulation runs. Labels show "
             f"each value and, in brackets, the change from current practice (dashed "
             f"line); for percentages the change is in percentage points. Outcomes "
-            f"are compared with no treatment, per 1,000 {spec['population']}.")
-        st.markdown(
-            f"**Error bars** (black lines): the range containing 95% of the "
-            f"{info['trials']} simulation runs. They show how much the result varies "
+            f"are compared with no treatment, per 1,000 {spec['population']}. "
+            f"Error bars (black lines): the range containing 95% of the "
+            f"{info['trials']} simulation runs, showing how much the result varies "
             f"from run to run because of chance in the simulation. If two scenarios' "
             f"error bars do not overlap, the difference between them is not due to "
             f"that chance. They do not include uncertainty in the audit data or in "
