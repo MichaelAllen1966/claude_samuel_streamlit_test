@@ -338,26 +338,6 @@ GROUPS = {info["group_labels"]["mt_centre"]: True,
 # Teams listed by type, so a user can find thrombectomy centres and IVT-only
 # units separately; the label shows each team's type
 teams = sorted(team_is_mtc.index, key=lambda t: (not team_is_mtc[t], t))
-with st.sidebar:
-    st.header("Settings")
-    team = st.selectbox(
-        "Stroke teams", [ALL_TEAMS] + list(GROUPS) + teams, key="pi_team",
-        format_func=lambda t: (f"{t} ({MT_TYPE.lower() if team_is_mtc[t] else IVT_TYPE})"
-                               if t in team_is_mtc.index else t),
-        help="All teams combined; thrombectomy centres or IVT-only units "
-             "combined; or one team, to see its possible improvements. Team "
-             "names are anonymised (the same codes as on the Thrombolysis "
-             "decisions page).")
-single_team = team in team_is_mtc.index
-# Teams to highlight on the parameter plots: the chosen team, or every team
-# in a chosen group
-if single_team:
-    selected_teams = [team]
-elif team in GROUPS:
-    selected_teams = list(team_is_mtc.index[team_is_mtc == GROUPS[team]])
-else:
-    selected_teams = []
-
 # Shown first, above the title, so no result on this page is read as final
 st.warning(
     "**Experimental - under development.** This page and its results may "
@@ -368,9 +348,86 @@ st.markdown(
     "patients' outcomes, if the emergency stroke pathway changed? Each stroke "
     "team's current pathway is estimated from audit data and simulated; the "
     "simulation is then re-run with changes to the pathway, alone and combined. "
-    "In the sidebar, choose all teams, thrombectomy centres or IVT-only units "
-    "combined, or a single team to see its possible improvements."
+    "Choose a team to see its possible improvements, or choose all teams, "
+    "thrombectomy centres or IVT-only units combined."
 )
+
+# The team picker is the first thing on the page, as the page is mainly used to
+# look at one team's possible improvements
+team = st.selectbox(
+    "Stroke team", [ALL_TEAMS] + list(GROUPS) + teams, key="pi_team",
+    format_func=lambda t: (f"{t} ({MT_TYPE.lower() if team_is_mtc[t] else IVT_TYPE})"
+                           if t in team_is_mtc.index else t),
+    help="One team, to see its possible improvements; or all teams, "
+         "thrombectomy centres or IVT-only units combined. Team names are "
+         "anonymised (the same codes as on the Thrombolysis decisions page).")
+single_team = team in team_is_mtc.index
+# Teams to highlight on the parameter plots: the chosen team, or every team
+# in a chosen group
+if single_team:
+    selected_teams = [team]
+elif team in GROUPS:
+    selected_teams = list(team_is_mtc.index[team_is_mtc == GROUPS[team]])
+else:
+    selected_teams = []
+
+
+def team_results(model):
+    """Results for the current selection from one model, with readable
+    scenario names."""
+    results = data[f"{model}_results"]
+    results = results[results["stroke_team"] == team].copy()
+    results["scenario_label"] = results["scenario"].map(scenario_label)
+    return results
+
+
+# --- Possible improvements for the chosen team (shown first) -----------------
+if single_team:
+    team_type = MT_TYPE.lower() if team_is_mtc[team] else IVT_TYPE
+    st.header(f"Possible improvements for team {team} ({team_type})")
+    st.markdown(
+        "Each key change to the pathway, what it means for this team (its current "
+        "value → the value in the scenario), and the change in treatment use and "
+        "good outcomes compared with the team's current practice (simulated).")
+
+    # Label the team's results if the outlier step changed any of its values
+    team_adj = adjustments[adjustments["stroke_team"] == team]
+    if not team_adj.empty:
+        st.warning(
+            f"**{len(team_adj)} of this team's values were pulled in to the {k} × IQR "
+            f"fences** before simulation, so its results use the adjusted values:",
+            icon=":material/tune:")
+        st.dataframe(
+            team_adj[["model", "label", "original", "adjusted", "unit"]].rename(columns={
+                "model": "Model", "label": "Parameter", "original": "Original",
+                "adjusted": "Used in model", "unit": "Unit"}).round(2),
+            hide_index=True, width="stretch")
+
+    for model, spec in MODELS.items():
+        results = team_results(model)
+        metrics = spec["metrics"]
+        st.subheader(spec["tab"])
+        by_scenario = results.set_index("scenario")
+        base, best = by_scenario.loc["base"], by_scenario.iloc[-1]
+        # Headline: now, and with every change together
+        m1, m2 = st.columns(2)
+        for column, metric in [(m1, spec["use_metric"]),
+                               (m2, spec["outcome_metric"])]:
+            label, fmt = metrics[metric]
+            column.metric(
+                f"{label}: with all changes",
+                f"{best[f'{metric}_mean']:{fmt}}",
+                delta=f"{best[f'{metric}_mean'] - base[f'{metric}_mean']:+{fmt}}",
+                help=f"Now {base[f'{metric}_mean']:{fmt}}.")
+        params_row = data[f"{model}_parameters"].set_index("stroke_team").loc[team]
+        st.dataframe(
+            improvements_table(results, improvement_levers(model, params_row, info),
+                               spec),
+            hide_index=True, width="stretch")
+    st.caption(
+        "Each single change is applied on its own; the last row of each table "
+        "applies them together, which can give more than the sum of the single "
+        "changes. Full results, with 95% intervals, are in the tabs below.")
 
 with st.expander("How the model works"):
     years = info["years"]
@@ -452,60 +509,18 @@ st.info(
     f"parameter plots and listed in full under each tab.",
     icon=":material/info:")
 
+st.header("Full results")
 tabs = st.tabs([m["tab"] for m in MODELS.values()])
 for tab, (model, spec) in zip(tabs, MODELS.items()):
     with tab:
-        results = data[f"{model}_results"]
-        results = results[results["stroke_team"] == team].copy()
-        results["scenario_label"] = results["scenario"].map(scenario_label)
+        results = team_results(model)
         model_adj = adjustments[adjustments["model"] == model]
-        team_adj = model_adj[model_adj["stroke_team"] == team]
-
-        if single_team:
-            team_type = MT_TYPE.lower() if team_is_mtc[team] else IVT_TYPE
-            st.header(f"Results for team {team} ({team_type})")
-        else:
-            st.header(f"Results for {team[0].lower() + team[1:]}")
-
-        # Label results for a team that was affected by the outlier step
-        if not team_adj.empty:
-            st.warning(
-                f"**Team {team}: {len(team_adj)} value(s) pulled in to the "
-                f"{k} × IQR fences** before simulation. Results for this team use "
-                f"the adjusted values:", icon=":material/tune:")
-            st.dataframe(
-                team_adj[["label", "original", "adjusted", "unit"]].rename(columns={
-                    "label": "Parameter", "original": "Original",
-                    "adjusted": "Used in model", "unit": "Unit"}).round(2),
-                hide_index=True, width="stretch")
-
         metrics = spec["metrics"]
+
         if single_team:
-            # Possible improvements for this team: headline before and after
-            # every change, then what each change means for the team
-            st.subheader("Possible improvements for this team")
-            by_scenario = results.set_index("scenario")
-            base, best = by_scenario.loc["base"], by_scenario.iloc[-1]
-            m1, m2 = st.columns(2)
-            for column, metric in [(m1, spec["use_metric"]),
-                                   (m2, spec["outcome_metric"])]:
-                label, fmt = metrics[metric]
-                column.metric(
-                    label, f"{best[f'{metric}_mean']:{fmt}}",
-                    delta=f"{best[f'{metric}_mean'] - base[f'{metric}_mean']:+{fmt}}",
-                    help=f"With all changes together; now "
-                         f"{base[f'{metric}_mean']:{fmt}}.")
-            params_row = (data[f"{model}_parameters"]
-                          .set_index("stroke_team").loc[team])
-            st.dataframe(
-                improvements_table(results, improvement_levers(model, params_row, info),
-                                   spec),
-                hide_index=True, width="stretch")
-            st.caption(
-                "Changes are compared with this team's current practice (simulated). "
-                "Each single change is applied on its own; the last row applies them "
-                "together, which can give more than the sum of the single changes.")
-            st.subheader("All scenarios")
+            st.subheader(f"All scenarios for team {team}")
+        else:
+            st.subheader(f"All scenarios for {team[0].lower() + team[1:]}")
 
         c1, c2 = st.columns(2)
         for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),

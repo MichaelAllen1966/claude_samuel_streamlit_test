@@ -4,7 +4,7 @@
     2024,
     2025
   ],
-  "trials": 30,
+  "trials": 100,
   "seed": 42,
   "ambulance_only": true,
   "min_admissions": 100,

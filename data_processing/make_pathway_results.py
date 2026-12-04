@@ -72,9 +72,11 @@ TRAVEL_TIME_FILE = DATA_DIR / "inter_hospital_pivoted_time.csv"
 TEAM_ID_FILE = DATA_DIR / "stroke_team_id_map.csv"
 OUTPUT_DIR = ROOT / "streamlit_data" / "pathway"
 
-# --- Settings: the same as the SAMueL-3 notebook, so app and paper agree -----
+# --- Settings: as the SAMueL-3 notebook, so app and paper agree (except TRIALS)
 SEED = 42                   # Random seed for model fitting and simulation
-TRIALS = 30                 # Simulation replications per team and scenario
+TRIALS = 100                # Simulation replications per team and scenario.
+                            # The notebook uses 30; 100 narrows the simulation
+                            # intervals, which matters most for single teams
 LIMIT_TO_AMBULANCE = True   # As in SAMueL-2: the pathway modelled starts with
                             # an ambulance arrival
 YEARS = [2024, 2025]        # Recent years, so results reflect current practice
