@@ -68,6 +68,15 @@ st.html("""
 [data-testid="stSidebarHeader"], [data-testid="stSidebarNav"] {
     flex: 0 0 auto;
 }
+/* Less space between the sidebar logo and the page links (Streamlit's default
+   is a fixed-height logo area plus a margin below it) */
+[data-testid="stSidebarHeader"] {
+    height: auto;
+    min-height: 0;
+    margin-bottom: 0;
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+}
 [data-testid="stSidebarUserContent"] {
     flex: 1 1 auto;
     overflow-y: auto;
