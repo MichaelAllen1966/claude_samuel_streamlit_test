@@ -30,7 +30,8 @@ Inputs (data/):
 Outputs (streamlit_data/pathway/):
     thrombolysis_results.csv   Thrombolysis pathway model: mean and 95%
         interval across trials of each metric, by scenario, for all teams
-        combined ("All teams combined") and for each anonymised team.
+        combined ("All teams combined"), for thrombectomy centres and for
+        IVT-only units combined, and for each anonymised team.
     thrombectomy_results.csv   As above for the thrombectomy model (ischaemic
         stroke with NIHSS > 5).
     thrombolysis_parameters.csv / thrombectomy_parameters.csv
@@ -59,6 +60,8 @@ from pathway_utils import (
     load_and_select, calculate_sim_parameters, ThrombolysisBenchmark,
     PathwayModel, SCENARIOS, calculate_mt_parameters, ThrombectomyModel,
     MT_SCENARIOS, load_expected_transfer_times, pull_in_outliers)
+from pathway_utils.pathway_model import METRICS
+from pathway_utils.mt_model import MT_METRICS
 
 # --- File locations (relative to the project root) ---------------------------
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +91,10 @@ CAP_NET_DELAY = True        # The notebook's own 1.5 x IQR cap on net delay
 IQR_MULTIPLIER = 1.5        # Fences for pulling in outlying parameters
 
 ALL_TEAMS = "All teams combined"
+# Combined results are also given separately for teams that provide
+# thrombectomy themselves and for those that transfer patients for it, because
+# the two kinds of team have different pathways and different scope to improve
+GROUP_LABELS = {True: "All thrombectomy centres", False: "All IVT-only units"}
 
 # Thrombolysis model parameters checked for outliers. Counts and parameters
 # the simulation does not use (e.g. age_80_plus) are left alone; changing
@@ -154,16 +161,49 @@ def readable(parameter, value):
     return float(value)
 
 
-def tidy_results(summary, team_results, team_codes):
-    """Combine all-teams and per-team results into one long table, with
-    anonymised team codes, so the app reads a single file per model."""
+def group_summary(trial_results, team_group, size_col, metrics, time_metric,
+                  rate_metric, scenarios):
+    """Mean and 95% interval across trials for groups of teams combined.
+
+    Uses the same weighting as the models' own all-teams summary, so a group
+    of one type of team is comparable with all teams: rates and outcomes are
+    weighted by team size, and the mean treatment time by the number treated.
+    Combining within each trial before taking the interval keeps the
+    interval a measure of simulation variation for the group as a whole."""
+    df = trial_results.copy()
+    df["group"] = df["stroke_team"].map(team_group)
+    weighted = [m for m in metrics if m != time_metric]
+    for m in weighted:
+        df[m] = df[m] * df[size_col]
+    df["n_treated"] = trial_results[rate_metric] / 100 * df[size_col]
+    df["time_x_treated"] = trial_results[time_metric].fillna(0) * df["n_treated"]
+    combined = df.groupby(["group", "scenario", "trial"]).sum(numeric_only=True)
+    for m in weighted:
+        combined[m] = combined[m] / combined[size_col]
+    combined[time_metric] = combined["time_x_treated"] / combined["n_treated"]
+    grouped = combined.groupby(["scenario", "group"])
+    out = pd.concat({
+        "mean": grouped[metrics].mean(),
+        "low_95": grouped[metrics].quantile(0.025),
+        "high_95": grouped[metrics].quantile(0.975)}, axis=1)
+    out.columns = [f"{m}_{stat}" for stat, m in out.columns]
+    out.index = out.index.set_names(["scenario", "stroke_team"])
+    # Same scenario order as the other results
+    return out.reindex(pd.MultiIndex.from_product(
+        [scenarios, sorted(team_group.unique())],
+        names=["scenario", "stroke_team"]))
+
+
+def tidy_results(summary, group_results, team_results, team_codes):
+    """Combine all-teams, group and per-team results into one long table,
+    with anonymised team codes, so the app reads a single file per model."""
     national = summary.copy()
     national.index = pd.MultiIndex.from_product(
         [national.index, [ALL_TEAMS]], names=["scenario", "stroke_team"])
     teams = team_results.copy()
     teams.index = teams.index.set_levels(
         teams.index.levels[1].map(team_codes), level="stroke_team")
-    out = pd.concat([national, teams]).reset_index()
+    out = pd.concat([national, group_results, teams]).reset_index()
     return out.round(3)
 
 
@@ -300,11 +340,21 @@ def main():
     print("Thrombectomy scenarios done")
 
     # --- Outputs ------------------------------------------------------------
+    # Whether each team provides thrombectomy itself, used to group results
+    # in both models (the thrombolysis model has no such flag of its own)
+    team_group = mt_params["mt_centre"].map(GROUP_LABELS)
     outputs = {}
     outputs["thrombolysis_results.csv"] = tidy_results(
-        model.summary, model.team_results, team_codes)
+        model.summary,
+        group_summary(model.trial_results, team_group, "admissions", METRICS,
+                      "onset_to_needle_mins", "thrombolysis_pct", SCENARIOS),
+        model.team_results, team_codes)
     outputs["thrombectomy_results.csv"] = tidy_results(
-        mt_model.summary, mt_model.team_results, team_codes)
+        mt_model.summary,
+        group_summary(mt_model.trial_results, team_group, "group_n",
+                      MT_METRICS, "onset_to_puncture_mins",
+                      "thrombectomy_pct", MT_SCENARIOS),
+        mt_model.team_results, team_codes)
 
     # Team parameters as simulated, in readable units. Only parameters used by
     # the model are saved; per-team counts below MIN_ADMISSIONS do not occur
@@ -312,6 +362,7 @@ def main():
     p = params_model
     outputs["thrombolysis_parameters.csv"] = pd.DataFrame({
         "stroke_team": p.index.map(team_codes),
+        "mt_centre": mt_params["mt_centre"].reindex(p.index),
         "admissions": p["admissions"].astype(int),
         "onset_known_pct": p["onset_known"] * 100,
         "arrival_within_4hrs_pct": p["known_arrival_within_4hrs"] * 100,
@@ -363,6 +414,9 @@ def main():
         "admissions": int(len(data)),
         "stroke_teams": int(data["stroke_team"].nunique()),
         "iqr_multiplier": IQR_MULTIPLIER,
+        "all_teams_label": ALL_TEAMS,
+        "group_labels": {"mt_centre": GROUP_LABELS[True],
+                         "ivt_only": GROUP_LABELS[False]},
         "thrombolysis": {
             "benchmark_teams": N_BENCHMARK_TEAMS,
             "benchmark_patients": int(benchmark.n_patients),

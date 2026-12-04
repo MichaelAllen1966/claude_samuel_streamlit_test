@@ -28,10 +28,14 @@ import streamlit as st
 DATA_DIR = Path(__file__).resolve().parents[1] / "streamlit_data" / "pathway"
 ALL_TEAMS = "All teams combined"   # Label used in the results files
 
-# Colours: selected team, other teams, base scenario, changed scenarios
-# (colour-blind-safe; red and grey as on the Descriptive statistics page)
-RED, GREY = "#d62728", "#8c8c8c"
+# Colours: selected team, base scenario, changed scenarios (colour-blind-safe;
+# red for selected teams, as on the Descriptive statistics page)
+RED = "#d62728"
 BASE_COLOUR, USE_COLOUR, OUTCOME_COLOUR = "#999999", "#0072B2", "#D55E00"
+# Team type on the parameter plots (Okabe-Ito blue and orange; red is kept
+# for the selected team)
+MT_TYPE, IVT_TYPE = "Thrombectomy centre", "IVT-only unit"
+TYPE_COLOURS = {MT_TYPE: "#0072B2", IVT_TYPE: "#E69F00"}
 
 # Readable names for the single changes; combined scenarios are joined with
 # " + " (scenario keys are joined with "+" in the model)
@@ -60,6 +64,8 @@ MODELS = {
         },
         "use_metric": "thrombolysis_pct",
         "outcome_metric": "additional_mrs_0_1_per_1000",
+        "use_change_label": "Change in thrombolysis (% points)",
+        "outcome_change_label": "Change in additional mRS 0-1 (per 1,000)",
         "parameters": {
             "onset_known_pct": ("Onset time known (%)", ["onset_known"]),
             "arrival_within_4hrs_pct":
@@ -92,6 +98,8 @@ MODELS = {
         },
         "use_metric": "thrombectomy_pct",
         "outcome_metric": "additional_mrs_0_2_per_1000",
+        "use_change_label": "Change in thrombectomy (% points)",
+        "outcome_change_label": "Change in additional mRS 0-2 (per 1,000)",
         "parameters": {
             "onset_known_pct": ("Onset time known (%)", ["p_known"]),
             "arrival_within_6hrs_pct":
@@ -177,19 +185,23 @@ def results_table(results, metrics):
             for m, lo, hi in zip(mean, results[f"{metric}_low_95"],
                                  results[f"{metric}_high_95"])]
         table[f"Change: {label}"] = (mean - base[f"{metric}_mean"]).map(
-            lambda v: "–" if pd.isna(v) else f"{v:+{fmt[1:]}}")
+            lambda v: "–" if pd.isna(v) else f"{v:+{fmt}}")
     return table
 
 
-def strip_plots(params, adjustments, parameters, team):
+def strip_plots(params, adjustments, parameters, selected_teams):
     """One strip of all teams per parameter, as used in the model.
 
-    Teams whose value was pulled in to the 1.5 x IQR fences are drawn as
-    diamonds (with the original value in the tooltip), so the adjustment is
-    visible on the plot itself. The selected team is red."""
+    Teams are coloured by whether they provide thrombectomy themselves, as
+    the two kinds of team have different pathways. Teams whose value was
+    pulled in to the 1.5 x IQR fences are drawn as diamonds (with the
+    original value in the tooltip), so the adjustment is visible on the plot
+    itself. Selected teams are red."""
     charts = []
     for col, (label, model_params) in parameters.items():
-        df = params[["stroke_team", col]].dropna().rename(columns={col: "value"})
+        df = params[["stroke_team", "mt_centre", col]].dropna(subset=[col]).rename(
+            columns={col: "value"})
+        df["Type"] = df["mt_centre"].map({True: MT_TYPE, False: IVT_TYPE})
         # Original value(s) of any adjustment to the parameters behind this column
         adj = adjustments[adjustments["parameter"].isin(model_params)]
         original = (adj.assign(text=adj["label"] + ": " + adj["original"].round(1)
@@ -202,7 +214,7 @@ def strip_plots(params, adjustments, parameters, team):
                           .fillna("Not adjusted"))
         df["Point"] = df["pulled_in"].map(
             {True: "Pulled in to 1.5 × IQR fence", False: "As estimated"})
-        df["selected"] = df["stroke_team"] == team
+        df["selected"] = df["stroke_team"].isin(selected_teams)
         x = alt.X("value:Q", title=None, scale=alt.Scale(zero=False),
                   axis=alt.Axis(grid=False))
         # Random vertical jitter spreads out overlapping teams; y has no meaning
@@ -210,13 +222,17 @@ def strip_plots(params, adjustments, parameters, team):
         shape = alt.Shape("Point:N", scale=alt.Scale(
             domain=["As estimated", "Pulled in to 1.5 × IQR fence"],
             range=["circle", "diamond"]), legend=alt.Legend(orient="bottom", title=None))
+        colour = alt.Color("Type:N", scale=alt.Scale(
+            domain=list(TYPE_COLOURS), range=list(TYPE_COLOURS.values())),
+            legend=alt.Legend(orient="bottom", title=None))
         tooltip = [alt.Tooltip("stroke_team:N", title="Team"),
+                   alt.Tooltip("Type:N", title="Type"),
                    alt.Tooltip("value:Q", title="Value used in model", format=".1f"),
                    alt.Tooltip("original:N", title="Pulled in (original → used)")]
         base = alt.Chart(df).transform_calculate(jitter="random()")
         others = base.transform_filter("!datum.selected").mark_point(
-            filled=True, size=40, color=GREY, opacity=0.6).encode(
-            x=x, y=y, shape=shape, tooltip=tooltip)
+            filled=True, size=40, opacity=0.6).encode(
+            x=x, y=y, shape=shape, color=colour, tooltip=tooltip)
         chosen = base.transform_filter("datum.selected").mark_point(
             filled=True, size=160, color=RED, opacity=1, stroke="white",
             strokeWidth=1).encode(x=x, y=y, shape=shape, tooltip=tooltip)
@@ -225,6 +241,81 @@ def strip_plots(params, adjustments, parameters, team):
             title=alt.TitleParams(label, anchor="start", fontSize=13)))
     # Stacked strips, each with its own x scale; one shared shape legend
     return alt.vconcat(*charts, spacing=18).resolve_scale(x="independent")
+
+
+def change_text(name, now, target, unit, fmt=".0f"):
+    """'Name now → target unit', or a note that the team already meets the
+    target (scenarios only ever raise a team to a target, never lower it)."""
+    if abs(now - target) < 0.05:
+        return f"{name} already {now:{fmt}}{unit}: no change"
+    return f"{name} {now:{fmt}}{unit} → {target:{fmt}}{unit}"
+
+
+def improvement_levers(model, p, info):
+    """What each single change means for one team: its current value(s) and
+    the value(s) used in the scenario, written out from the team's own
+    parameters and the scenario targets (the same rules as the model)."""
+    tl, mt = info["thrombolysis"], info["thrombectomy"]
+    if model == "thrombolysis":
+        target = tl["speed_target_mins"]
+        onset_target = max(p["onset_known_pct"], tl["onset_known_target_pct"])
+        bench = min(p["thrombolysis_if_scanned_in_time_pct"] * p["benchmark_ratio"], 100)
+        return {
+            # The speed scenario sets these values for every team, so a team
+            # already faster than the target is shown with its value replaced
+            "speed": "; ".join([
+                f"Arrival-to-scan {p['arrival_to_scan_median']:.0f} → {target} min",
+                f"scan-to-thrombolysis {p['scan_to_thrombolysis_median']:.0f} → "
+                f"{target} min",
+                f"scanned within 4 hours of arrival {p['scan_within_4hrs_pct']:.0f}% → "
+                f"{tl['speed_scan_within_4hrs_pct']:.0f}%"]),
+            "onset": change_text("Onset time known", p["onset_known_pct"],
+                                 onset_target, "%", ".1f"),
+            "benchmark": change_text(
+                "Thrombolysis if scanned within 4 hours of onset",
+                p["thrombolysis_if_scanned_in_time_pct"], bench, "%", ".1f")
+                + f" (benchmark ratio {p['benchmark_ratio']:.2f})",
+            "ambo": change_text(
+                "Onset-to-arrival, median", p["onset_to_arrival_median"],
+                max(p["onset_to_arrival_median"] - tl["ambo_saving_mins"], 1), " min"),
+        }
+    onset_target = max(p["onset_known_pct"], mt["onset_known_target_pct"])
+    mt_target = max(p["thrombectomy_pct"], mt["mt_rate_mt_centres_pct"])
+    if p["mt_centre"]:
+        # Net delay is the extra delay from first attending a unit that has to
+        # transfer patients, so it does not apply to thrombectomy centres
+        net = "Not applicable: thrombectomy centre (no transfer needed)"
+    else:
+        net = change_text("Net delay", p["net_delay"],
+                          min(p["net_delay"], mt["net_delay_target_mins"]), " min")
+    return {
+        "onset": change_text("Onset time known", p["onset_known_pct"],
+                             onset_target, "%", ".1f"),
+        "mt_rate": change_text("Thrombectomy (arrivals within 6 hours)",
+                               p["thrombectomy_pct"], mt_target, "%", ".1f"),
+        "net_delay": net,
+    }
+
+
+def improvements_table(results, levers, spec):
+    """One row per single change plus all changes combined: what changes for
+    the team, and the change in treatment use and good outcomes compared with
+    current practice for this team alone."""
+    by_scenario = results.set_index("scenario")
+    use, outcome = spec["use_metric"], spec["outcome_metric"]
+    base = by_scenario.loc["base"]
+    all_changes = by_scenario.index[-1]   # The last scenario combines every change
+    rows = []
+    for scenario, text in list(levers.items()) + [
+            (all_changes, "All changes above together")]:
+        r = by_scenario.loc[scenario]
+        rows.append({
+            "Change": scenario_label(scenario),
+            "What changes for this team": text,
+            spec["use_change_label"]: f"{r[f'{use}_mean'] - base[f'{use}_mean']:+.1f}",
+            spec["outcome_change_label"]:
+                f"{r[f'{outcome}_mean'] - base[f'{outcome}_mean']:+.1f}"})
+    return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------------------
@@ -237,13 +328,35 @@ adjustments = data["adjustments"]
 k = info["iqr_multiplier"]
 tl, mt = info["thrombolysis"], info["thrombectomy"]
 
-teams = sorted(data["thrombolysis_parameters"]["stroke_team"])
+# Whether each team provides thrombectomy itself (same flag in both files)
+team_is_mtc = data["thrombectomy_parameters"].set_index("stroke_team")["mt_centre"]
+for model in MODELS:
+    data[f"{model}_parameters"]["mt_centre"] = (
+        data[f"{model}_parameters"]["stroke_team"].map(team_is_mtc))
+GROUPS = {info["group_labels"]["mt_centre"]: True,
+          info["group_labels"]["ivt_only"]: False}
+# Teams listed by type, so a user can find thrombectomy centres and IVT-only
+# units separately; the label shows each team's type
+teams = sorted(team_is_mtc.index, key=lambda t: (not team_is_mtc[t], t))
 with st.sidebar:
     st.header("Settings")
     team = st.selectbox(
-        "Stroke team", [ALL_TEAMS] + teams, key="pi_team",
-        help="Results for all teams combined, or for one team. Team names are "
-             "anonymised (the same codes as on the Thrombolysis decisions page).")
+        "Stroke teams", [ALL_TEAMS] + list(GROUPS) + teams, key="pi_team",
+        format_func=lambda t: (f"{t} ({MT_TYPE.lower() if team_is_mtc[t] else IVT_TYPE})"
+                               if t in team_is_mtc.index else t),
+        help="All teams combined; thrombectomy centres or IVT-only units "
+             "combined; or one team, to see its possible improvements. Team "
+             "names are anonymised (the same codes as on the Thrombolysis "
+             "decisions page).")
+single_team = team in team_is_mtc.index
+# Teams to highlight on the parameter plots: the chosen team, or every team
+# in a chosen group
+if single_team:
+    selected_teams = [team]
+elif team in GROUPS:
+    selected_teams = list(team_is_mtc.index[team_is_mtc == GROUPS[team]])
+else:
+    selected_teams = []
 
 # Shown first, above the title, so no result on this page is read as final
 st.warning(
@@ -255,7 +368,8 @@ st.markdown(
     "patients' outcomes, if the emergency stroke pathway changed? Each stroke "
     "team's current pathway is estimated from audit data and simulated; the "
     "simulation is then re-run with changes to the pathway, alone and combined. "
-    "Choose all teams combined or a single team in the sidebar."
+    "In the sidebar, choose all teams, thrombectomy centres or IVT-only units "
+    "combined, or a single team to see its possible improvements."
 )
 
 with st.expander("How the model works"):
@@ -347,8 +461,11 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
         model_adj = adjustments[adjustments["model"] == model]
         team_adj = model_adj[model_adj["stroke_team"] == team]
 
-        where = "all teams combined" if team == ALL_TEAMS else f"team {team}"
-        st.header(f"Results for {where}")
+        if single_team:
+            team_type = MT_TYPE.lower() if team_is_mtc[team] else IVT_TYPE
+            st.header(f"Results for team {team} ({team_type})")
+        else:
+            st.header(f"Results for {team[0].lower() + team[1:]}")
 
         # Label results for a team that was affected by the outlier step
         if not team_adj.empty:
@@ -363,6 +480,33 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                 hide_index=True, width="stretch")
 
         metrics = spec["metrics"]
+        if single_team:
+            # Possible improvements for this team: headline before and after
+            # every change, then what each change means for the team
+            st.subheader("Possible improvements for this team")
+            by_scenario = results.set_index("scenario")
+            base, best = by_scenario.loc["base"], by_scenario.iloc[-1]
+            m1, m2 = st.columns(2)
+            for column, metric in [(m1, spec["use_metric"]),
+                                   (m2, spec["outcome_metric"])]:
+                label, fmt = metrics[metric]
+                column.metric(
+                    label, f"{best[f'{metric}_mean']:{fmt}}",
+                    delta=f"{best[f'{metric}_mean'] - base[f'{metric}_mean']:+{fmt}}",
+                    help=f"With all changes together; now "
+                         f"{base[f'{metric}_mean']:{fmt}}.")
+            params_row = (data[f"{model}_parameters"]
+                          .set_index("stroke_team").loc[team])
+            st.dataframe(
+                improvements_table(results, improvement_levers(model, params_row, info),
+                                   spec),
+                hide_index=True, width="stretch")
+            st.caption(
+                "Changes are compared with this team's current practice (simulated). "
+                "Each single change is applied on its own; the last row applies them "
+                "together, which can give more than the sum of the single changes.")
+            st.subheader("All scenarios")
+
         c1, c2 = st.columns(2)
         for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),
                                        (c2, spec["outcome_metric"], OUTCOME_COLOUR)]:
@@ -385,8 +529,9 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
 
         st.subheader("Team pathway parameters")
         st.markdown(
-            "Each dot is a stroke team, showing the value used in the model. "
-            + ("The selected team is :red[red]. " if team != ALL_TEAMS else "")
+            "Each dot is a stroke team, showing the value used in the model, "
+            "coloured by whether the team provides thrombectomy itself. "
+            + ("Selected teams are :red[red]. " if selected_teams else "")
             + f"◆ = pulled in to the {k} × IQR fence (hover to see the original value)."
         )
         if model == "thrombectomy":
@@ -396,7 +541,7 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                 "were set within each group. Pooled values used for teams with too "
                 "few patients for their own estimate were not adjusted.")
         st.altair_chart(strip_plots(data[f"{model}_parameters"], model_adj,
-                                    spec["parameters"], team))
+                                    spec["parameters"], selected_teams))
 
         with st.expander(f"All values pulled in ({len(model_adj)})"):
             st.markdown(

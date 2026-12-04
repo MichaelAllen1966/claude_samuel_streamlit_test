@@ -33,6 +33,11 @@
   "admissions": 116822,
   "stroke_teams": 112,
   "iqr_multiplier": 1.5,
+  "all_teams_label": "All teams combined",
+  "group_labels": {
+    "mt_centre": "All thrombectomy centres",
+    "ivt_only": "All IVT-only units"
+  },
   "thrombolysis": {
     "benchmark_teams": 25,
     "benchmark_patients": 48984,
