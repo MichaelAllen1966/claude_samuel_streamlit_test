@@ -199,6 +199,18 @@ st.markdown(
     "patient lets us compare teams' decision-making. Set the patient's details "
     "in the sidebar."
 )
+st.markdown(
+    "**How to use this page.** 1) In the sidebar, choose a patient prototype or set "
+    "the patient's details. 2) See how many teams would give thrombolysis to this "
+    "patient, and how likely each team is to do so. 3) See the patient's likely "
+    "outcome at discharge with and without thrombolysis. If teams differ widely for "
+    "the same patient, the difference is in decision-making, not in the patient."
+)
+st.caption(
+    f"Predictions describe how teams treated similar patients in "
+    f"{t_info['cohort_years'][0]} to {t_info['cohort_years'][1]}. They are not a "
+    f"recommendation for an individual patient."
+)
 
 with st.expander("Data used to make the model"):
     years = t_info["cohort_years"]
@@ -242,6 +254,8 @@ c1, c2, c3 = st.columns(3)
 c1.metric("All teams that would thrombolyse", f"{int(yes.sum())} of {len(TEAMS)}")
 c2.metric("Benchmark teams", f"{bench_yes} of {len(BENCHMARK)}")
 c3.metric("Other teams", f"{int(yes[~is_bench].sum())} of {int((~is_bench).sum())}")
+st.caption(f"A team 'would thrombolyse' if the model gives a probability of at "
+           f"least {THRESHOLD:.0%}.")
 st.markdown(
     f"**Benchmark decision:** {'✔️ would thrombolyse' if bench_decision else '❌ would not thrombolyse'}. "
     f"Mean probability of thrombolysis: {probs.mean():.0%} across all teams, "
@@ -250,6 +264,12 @@ st.markdown(
 
 # --- How likely is thrombolysis at each team? ---------------------------------
 st.header("How likely is thrombolysis for each team?")
+st.markdown(
+    "Each bar is one stroke team, ranked from most to least likely to give "
+    "thrombolysis to this patient. Benchmark teams (★) are the teams most willing "
+    "to use thrombolysis overall. The gap between the tallest and shortest bars "
+    "shows how much teams differ for the same patient."
+)
 st.multiselect(
     "Teams to highlight: choose from the list, or click bars on the chart",
     sorted(TEAMS), key="td_highlight",
@@ -334,6 +354,13 @@ st.caption("Bars: mean across benchmark teams. Dashed line: decision threshold."
 
 # --- Patient outcomes -------------------------------------------------------------
 st.header("What would the patient outcomes likely be?")
+st.markdown(
+    "A second model predicts this patient's outcome at discharge, with and without "
+    "thrombolysis, from their details and the time to treatment. The difference "
+    "between the two bars is the likely benefit of thrombolysis for a patient like "
+    "this. It is estimated from audit data, so it shows an association, not a "
+    "proven effect."
+)
 treat_time = onset_to_scan + o_info["scan_to_thrombolysis_assumed_minutes"]
 p_untreated = outcome_probabilities(outcome_model, o_info, patient, treated=False)
 p_treated = outcome_probabilities(outcome_model, o_info, patient, treated=True)

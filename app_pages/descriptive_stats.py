@@ -391,13 +391,23 @@ st.markdown(
     "Compare stroke teams' performance, including the use and timing of "
     "thrombolysis and thrombectomy, and the characteristics of their patients."
 )
+st.markdown(
+    "**How to use this page.** 1) Choose years and stroke teams below, or click "
+    "teams on the map. 2) Read the tables: England & Wales is always shown, for "
+    "comparison. 3) Use the charts further down to see where teams sit among all "
+    "teams, whether differences are more than chance, how measures change over "
+    "time, and how two measures relate."
+)
 
 # --- Selection ---------------------------------------------------------------
 st.header("Select stroke team data")
 
 col_years, col_toggle = st.columns([3, 1], vertical_alignment="bottom")
 years = col_years.multiselect("Select year(s)", all_years, default=[all_years[0]])
-limit_4hrs = col_toggle.toggle("Limit to arrival within 4 hours")
+limit_4hrs = col_toggle.toggle(
+    "Limit to arrival within 4 hours",
+    help="Only patients with a known onset time who arrived within 4 hours of "
+         "onset: the patients who could be considered for thrombolysis.")
 st.multiselect("Select team(s): choose from the drop-down list, or click teams on the map",
                group_options, key="selected_groups")
 
@@ -471,7 +481,8 @@ d3.download_button(
 st.header("How do selected teams compare?")
 st.markdown(
     f"Each dot is a stroke team ({focus_year}). Selected teams are :red[red]; "
-    f"the :blue[dashed blue line] is the value for {NATIONAL}."
+    f"the :blue[dashed blue line] is the value for {NATIONAL}. Use this to see "
+    f"where a team sits among all teams for each measure."
 )
 measures = st.multiselect("Measures to show", FEATURES, default=STRIP_DEFAULT,
                           format_func=LABEL.get)
@@ -480,6 +491,12 @@ if measures:
 
 # --- Funnel plot -------------------------------------------------------------
 st.header("Funnel plot: are differences more than chance?")
+st.markdown(
+    "**How to read it.** A team above the upper outer (99.8%) line uses the "
+    "treatment more than expected, and a team below the lower line less, even "
+    "allowing for chance and typical variation between teams. Teams between the "
+    "lines are within the expected range."
+)
 st.markdown(
     "Each team's rate is plotted against its number of patients, around the "
     f"{NATIONAL} rate. Small teams vary more by chance, so the limits are wider "
@@ -543,6 +560,10 @@ st.caption(
 
 # --- One feature over time -----------------------------------------------------
 st.header("One feature over time")
+st.markdown(
+    f"How a measure has changed from year to year, for {NATIONAL} and the selected "
+    f"teams. Choose the measure below; hover over a dot to see its value."
+)
 feature = st.selectbox("Pick a feature to plot", FEATURES, format_func=LABEL.get,
                        key="feature_time")
 # The line chart uses single years only (not all years combined)
@@ -576,7 +597,13 @@ st.caption("The y-axis does not start at zero, so it shows changes between years
 
 # --- Relation between two features --------------------------------------------
 st.header("Relation between two features")
-st.markdown("Compare two features across stroke teams. Selected teams are highlighted.")
+st.markdown(
+    "Each dot is a stroke team. Use this to see whether two measures go together: "
+    "for example, whether teams that use more thrombolysis also use more "
+    "thrombectomy. A line sloping upwards means teams with higher values on the "
+    "x-axis tend to have higher values on the y-axis. This shows association "
+    "between teams, not cause and effect. Selected teams are highlighted."
+)
 c1, c2, c3 = st.columns(3)
 x_feature = c1.selectbox("Feature for x-axis", FEATURES, format_func=LABEL.get,
                          index=FEATURES.index("pct_thrombolysis"))

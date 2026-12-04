@@ -51,6 +51,14 @@ st.markdown(
     "variation in stroke care between hospitals in England and Wales, and how care "
     "could be improved."
 )
+st.markdown(
+    "It is for clinicians and service leads. Use it to see how a stroke team compares "
+    "with others, how thrombolysis decisions vary between teams for the same patient, "
+    "what outcomes a patient might expect with treatment, and where changes to the "
+    "emergency pathway could help most patients. Results come from routine audit "
+    "data: they describe what happened in practice, not what should happen for an "
+    "individual patient."
+)
 
 # Two cards per row keeps each description short and easy to scan
 st.subheader("Pages")
@@ -67,6 +75,30 @@ for row_start in range(0, len(PAGES), 2):
                 # linked: shown in grey, so they read as not available
                 st.markdown(f":gray[{icon} **{title}**]")
                 st.markdown(f":gray[*Coming soon.* {description}]")
+
+# Plain-language definitions of the terms used across the pages, for readers
+# who are not familiar with the methods
+with st.expander("Key terms used in this app"):
+    st.markdown(
+        """
+- **Thrombolysis (IVT):** clot-dissolving medicine. **Thrombectomy (MT):**
+  mechanical removal of the clot.
+- **Thrombectomy centre:** a stroke team that provides thrombectomy itself.
+  **IVT-only unit:** a team that gives thrombolysis but transfers patients
+  elsewhere for thrombectomy.
+- **NIHSS:** stroke severity, 0 (none) to 42 (most severe).
+- **mRS (modified Rankin Scale):** disability, 0 (no symptoms) to 6 (death).
+  mRS 0-1: no significant disability; mRS 0-2: independent.
+- **Benchmark teams:** the teams a machine learning model predicts would be
+  most willing to give thrombolysis to the same patients.
+- **Median and IQR:** the middle value, and the range of the middle half of
+  patients (interquartile range).
+- **95% interval:** the range within which the true value is likely to lie
+  (or, for simulations, the spread across repeated runs).
+- **Simulation:** a computer model that replays each team's patients through
+  the pathway, so the effect of changes can be estimated.
+"""
+    )
 
 st.subheader("About the data")
 st.markdown(

@@ -182,6 +182,13 @@ st.markdown(
     "thrombectomy (mechanical clot removal), or with both. Set the patient's details "
     "and the treatment times in the sidebar."
 )
+st.markdown(
+    "**How to use this page.** Set the patient's details and the treatment times in "
+    "the sidebar. Each bar shows the chance of each outcome at discharge with one "
+    "treatment option. Compare the green (independent) part of the bars to see how "
+    "much each treatment might help; move the treatment times later to see the "
+    "effect of delay."
+)
 st.caption(
     "Predictions show what happened to similar patients in national audit data. They "
     "are not proven treatment effects: see *About the model* at the foot of the page."
@@ -233,6 +240,10 @@ st.altair_chart(outcome_chart, width="stretch")
 summary = "; ".join(f"{name.split(' (')[0].lower()} **{row.iloc[0]:.0f}%**"
                     for name, row in table.iterrows())
 st.markdown(f"Probability of being independent (mRS 0-2) at discharge: {summary}.")
+st.caption(
+    "Green: independent (mRS 0-2). Orange: dependent (mRS 3-5). Grey: died (mRS 6). "
+    "Later treatment usually shrinks the green part, showing the cost of delay."
+)
 with st.expander("Show as a table"):
     st.dataframe(table.round(1), width="stretch")
 

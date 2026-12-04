@@ -467,6 +467,17 @@ st.markdown(
     f"ambulance: {_n:,} of {_a:,} admissions ({_pct:.1f}%) in "
     f"{info['years'][0]} to {info['years'][-1]}. Patients arriving by other means "
     f"are not included, so all rates and results are per ambulance admission.")
+st.markdown(
+    "**How to read this page.** The model replays each team's patients through the "
+    "emergency pathway (onset, arrival, scan, treatment) many times, using that "
+    "team's own times and rates. Each scenario changes one or more steps. The key "
+    "result is **additional patients with a good outcome per 1,000**: how many more "
+    "patients would leave hospital with little or no disability (mRS 0-1 for "
+    "thrombolysis; mRS 0-2, independent, for thrombectomy) than with no treatment. "
+    "Compare a scenario with *Current practice* to see the gain from that change. "
+    "Results show where improvement could help most patients; they are not a "
+    "forecast for any individual patient."
+)
 
 # The team picker is the first thing on the page, as the page is mainly used to
 # look at one team's possible improvements
@@ -507,7 +518,9 @@ if single_team:
         f"{_a:,} admissions (all teams: {ambulance_share([])[2]:.1f}%). Below: each "
         "key change to the pathway, what it means for this team (its current value "
         "→ the value in the scenario), and the change in treatment use and good "
-        "outcomes compared with the team's current practice (simulated).")
+        "outcomes compared with the team's current practice (simulated). The "
+        "changes with the largest gains are where improvement is likely to help "
+        "most patients.")
 
     # Label the team's results if the outlier step changed any of its values
     team_adj = adjustments[adjustments["stroke_team"] == team]
@@ -670,6 +683,9 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
         st.markdown("**Scenarios**\n\n" + scenario_definitions(model, info))
 
         st.subheader("All results")
+        st.caption(
+            "Each value is the mean (95% interval) across simulation runs. "
+            "'Change' columns are the difference from current practice.")
         st.dataframe(results_table(results, metrics), hide_index=True,
                      width="stretch")
         st.download_button(
@@ -680,8 +696,16 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
 
         st.subheader("Team pathway parameters")
         st.markdown(
+            "These are the steps of the pathway that the model uses, for every team. "
             "Each dot is a stroke team, showing the value used in the model, "
-            "coloured by whether the team provides thrombectomy itself.")
+            "coloured by whether the team provides thrombectomy itself. A team at "
+            "the slow or low end of a step has the most room to improve it.")
+        if model == "thrombolysis":
+            st.caption(
+                "Benchmark / observed thrombolysis ratio: the team's thrombolysis use "
+                "if its patients were assessed as the benchmark teams would, divided "
+                "by its own use (patients arriving within 4 hours of known onset). "
+                "Above 1 means benchmark teams would treat more of these patients.")
         st.markdown(colour_key(bool(selected_teams), k), unsafe_allow_html=True)
         if model == "thrombectomy":
             st.caption(
