@@ -160,7 +160,8 @@ def scenario_label(scenario):
 # Charts and tables
 # ---------------------------------------------------------------------------
 
-def scenario_chart(results, metric, label, fmt, colour, compare=None):
+def scenario_chart(results, metric, label, fmt, colour, compare=None,
+                   heading=None):
     """Bar chart of one metric by scenario, with 95% intervals across trials.
 
     Scenarios are listed down the y axis so their (sometimes long) combined
@@ -228,8 +229,11 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None):
     return alt.layer(*layers).properties(
         # 44 px per bar, so rows are well spaced and easy to read
         height=44 * len(df) + 20,
-        title=alt.TitleParams(title, fontSize=12, fontWeight="normal",
-                              color="#555555", anchor="start"))
+        # Bold heading (e.g. "Thrombolysis use") with the notes beneath it
+        title=alt.TitleParams(heading or "", subtitle=title, fontSize=18,
+                              fontWeight="bold", anchor="start",
+                              subtitleFontSize=12, subtitleColor="#555555",
+                              offset=8))
 
 
 def results_table(results, metrics):
@@ -711,15 +715,19 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                 f"Ischaemic stroke with NIHSS > 5, arriving by ambulance: "
                 f"{nihss_text(selected_teams)}. Results are per 1,000 of these patients.")
 
-        # Use and outcome charts one below the other, each full width
-        for metric, colour in [(spec["use_metric"], USE_COLOUR),
-                              (spec["outcome_metric"], OUTCOME_COLOUR)]:
+        # Use and outcome charts one below the other, each full width, each
+        # with a heading (drawn as the chart title) saying what it shows
+        treatment = "Thrombolysis" if model == "thrombolysis" else "Thrombectomy"
+        for heading, metric, colour in [
+                (f"{treatment} use", spec["use_metric"], USE_COLOUR),
+                ("Outcomes", spec["outcome_metric"], OUTCOME_COLOUR)]:
             label, fmt = metrics[metric]
             # All teams combined as a comparison whenever something narrower
             # (a team or a group of teams) is selected
             compare = None if team == ALL_TEAMS else team_results(model, ALL_TEAMS)
             st.altair_chart(
-                scenario_chart(results, metric, label, fmt, colour, compare),
+                scenario_chart(results, metric, label, fmt, colour, compare,
+                               heading=heading),
                 width="stretch")
         st.caption(
             f"Bars are means of {info['trials']} simulation runs. Labels show "
