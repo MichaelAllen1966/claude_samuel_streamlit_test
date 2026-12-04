@@ -34,6 +34,7 @@ ALL_TEAMS = "All teams combined"   # Label used in the results files
 # red for selected teams, as on the Descriptive statistics page)
 RED = "#d62728"
 BASE_COLOUR, USE_COLOUR, OUTCOME_COLOUR = "#999999", "#0072B2", "#D55E00"
+COMPARE_COLOUR = "#CC79A7"
 # Team type on the parameter plots (Okabe-Ito blue and orange; red is kept
 # for the selected team)
 MT_TYPE, IVT_TYPE = "Thrombectomy centre", "IVT-only unit"
@@ -159,14 +160,18 @@ def scenario_label(scenario):
 # Charts and tables
 # ---------------------------------------------------------------------------
 
-def scenario_chart(results, metric, label, fmt, colour):
+def scenario_chart(results, metric, label, fmt, colour, compare=None):
     """Bar chart of one metric by scenario, with 95% intervals across trials.
 
     Scenarios are listed down the y axis so their (sometimes long) combined
     names stay readable. Current practice is grey so changes stand out. Each
     bar is labelled with its value and, for changed scenarios, the change from
     current practice (as in the SAMueL-2 app), and a dashed line marks current
-    practice, so the gain from each change can be read without the table."""
+    practice, so the gain from each change can be read without the table.
+
+    compare: optional results for all teams combined. When a team or group is
+    selected, a tick on each row marks the all-teams value for that scenario,
+    so the selection can be compared with all teams row by row."""
     df = results[["scenario_label", f"{metric}_mean", f"{metric}_low_95",
                   f"{metric}_high_95"]].copy()
     df.columns = ["scenario", "mean", "low", "high"]
@@ -176,6 +181,12 @@ def scenario_chart(results, metric, label, fmt, colour):
         f"{m:{fmt}}" if is_base else f"{m:{fmt}} ({m - base_value:+{fmt}})"
         for m, is_base in zip(df["mean"], df["is_base"])]
     order = list(df["scenario"])
+    if compare is not None:
+        cmp_df = compare[["scenario_label", f"{metric}_mean"]].copy()
+        cmp_df.columns = ["scenario", "all_teams"]
+    # Axis long enough for the bars, their intervals and any comparison ticks
+    x_max = max(df["high"].max(),
+                cmp_df["all_teams"].max() if compare is not None else 0)
     # Vega cuts labels at 180 px by default, which hid the combined scenario
     # names; allow room for the longest ("Speed + Onset known + ...")
     y = alt.Y("scenario:N", sort=order, title=None,
@@ -186,7 +197,7 @@ def scenario_chart(results, metric, label, fmt, colour):
         # Extra room on the right for the value labels; the axis still starts
         # at zero, as bar lengths are compared
         y=y, x=alt.X("mean:Q", title=label.replace(" (", "\n(").split("\n"),
-                     scale=alt.Scale(domain=[0, 1.35 * df["high"].max()])),
+                     scale=alt.Scale(domain=[0, 1.35 * x_max])),
         color=alt.condition("datum.is_base", alt.value(BASE_COLOUR), alt.value(colour)),
         tooltip=[alt.Tooltip("scenario:N", title="Scenario"),
                  alt.Tooltip("mean:Q", title="Mean", format=fmt),
@@ -199,11 +210,20 @@ def scenario_chart(results, metric, label, fmt, colour):
         y=y, x="high:Q", text="text:N")
     base_line = alt.Chart(pd.DataFrame({"x": [base_value]})).mark_rule(
         color="#555555", strokeDash=[4, 3]).encode(x="x:Q")
-    return alt.layer(bars, errors, base_line, labels).properties(
+    layers = [bars, errors, base_line, labels]
+    title = [f"Black lines: 95% interval across {info['trials']} simulation runs"]
+    if compare is not None:
+        layers.append(alt.Chart(cmp_df).mark_tick(
+            color=COMPARE_COLOUR, thickness=4, size=24).encode(
+            y=y, x="all_teams:Q",
+            tooltip=[alt.Tooltip("scenario:N", title="Scenario"),
+                     alt.Tooltip("all_teams:Q", title="All teams combined",
+                                 format=fmt)]))
+        title.append("Pink ticks: all teams combined")
+    return alt.layer(*layers).properties(
         height=32 * len(df) + 20,
-        title=alt.TitleParams(
-            f"Black lines: 95% interval across {info['trials']} simulation runs",
-            fontSize=12, fontWeight="normal", color="#555555", anchor="start"))
+        title=alt.TitleParams(title, fontSize=12, fontWeight="normal",
+                              color="#555555", anchor="start"))
 
 
 def results_table(results, metrics):
@@ -513,11 +533,12 @@ else:
     selected_teams = []
 
 
-def team_results(model):
-    """Results for the current selection from one model, with readable
-    scenario names."""
+def team_results(model, selection=None):
+    """Results from one model for the current selection (or another selection,
+    such as all teams combined), with readable scenario names."""
+    selection = team if selection is None else selection
     results = data[f"{model}_results"]
-    results = results[results["stroke_team"] == team].copy()
+    results = results[results["stroke_team"] == selection].copy()
     results["scenario_label"] = results["scenario"].map(scenario_label)
     return results
 
@@ -688,8 +709,12 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
         for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),
                                        (c2, spec["outcome_metric"], OUTCOME_COLOUR)]:
             label, fmt = metrics[metric]
-            column.altair_chart(scenario_chart(results, metric, label, fmt, colour),
-                                width="stretch")
+            # All teams combined as a comparison whenever something narrower
+            # (a team or a group of teams) is selected
+            compare = None if team == ALL_TEAMS else team_results(model, ALL_TEAMS)
+            column.altair_chart(
+                scenario_chart(results, metric, label, fmt, colour, compare),
+                width="stretch")
         st.caption(
             f"Bars are means of {info['trials']} simulation runs. Labels show "
             f"each value and, in brackets, the change from current practice (dashed "
