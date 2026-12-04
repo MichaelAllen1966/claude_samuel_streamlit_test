@@ -45,8 +45,6 @@ PAGES = [
      "treatment use and patient outcomes for patients arriving by ambulance, "
      "nationally and for each team. "
      "*Experimental: under development.*", True),
-    ("app_pages/health_economics.py", "Health economics", ":material/payments:",
-     "Estimate the health and cost consequences of changes to stroke care.", False),
 ]
 
 st.markdown(
