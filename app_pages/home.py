@@ -60,7 +60,9 @@ for row_start in range(0, len(PAGES), 2):
             columns, PAGES[row_start:row_start + 2]):
         with column.container(border=True):
             st.page_link(script, label=f"**{title}**", icon=icon)   # Bold title
-            st.markdown(description if available else f"*Coming soon.* {description}")
+            # Pages not yet live are shown in grey, so they read as not available
+            st.markdown(description if available
+                        else f":gray[*Coming soon.* {description}]")
 
 st.subheader("About the data")
 st.markdown(
