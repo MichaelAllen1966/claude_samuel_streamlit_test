@@ -59,6 +59,10 @@ st.markdown(
     "data: they describe what happened in practice, not what should happen for an "
     "individual patient."
 )
+# Point new users to the overview before the page cards
+st.page_link("app_pages/plain_english_summary.py",
+             label="New to the app? Read the Plain English summary",
+             icon=":material/menu_book:")
 
 # Two cards per row keeps each description short and easy to scan
 st.subheader("Pages")
@@ -106,4 +110,8 @@ st.markdown(
     "Patient-level data never leave the secure analysis environment: the app uses "
     "only aggregated statistics and trained models, and any statistic based on "
     "fewer than 10 patients is withheld."
+)
+st.markdown(
+    "All the original research behind this app (analysis code and notebooks) may be "
+    "found at [github.com/samuel-book/samuel-3](https://github.com/samuel-book/samuel-3)."
 )

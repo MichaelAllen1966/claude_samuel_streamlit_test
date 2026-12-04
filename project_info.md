@@ -58,6 +58,8 @@ app_pages/
 
 Pages are in `app_pages/` (not `pages/`) to avoid Streamlit's older automatic page discovery.
 
+`app_pages/plain_english_summary.py` (sidebar: second, under Home; linked from the home page) explains the project and each page in plain English: the question each page answers, how, and the main caution. Model years and patient numbers are read from the info files in `streamlit_data/`. Update it when a page is added or changes purpose.
+
 Run locally: `conda activate sam3-streamlit` then `streamlit run app.py`.
 
 Status: Health economics is still a placeholder (not in the navigation); the other pages are live.
