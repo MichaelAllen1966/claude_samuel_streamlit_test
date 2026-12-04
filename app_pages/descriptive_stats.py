@@ -491,7 +491,7 @@ if measures:
 # --- Funnel plot -------------------------------------------------------------
 st.header("Funnel plot: are differences more than chance?")
 st.markdown(
-    "**How to read it.** A team above the upper outer (99.8%) line has an oberved"
+    "**How to read it.** A team above the upper outer (99.8%) line has an observed "
     "value more than expected, and a team below the lower line less, even "
     "allowing for chance and typical variation between teams. Teams between the "
     "lines are within the expected range."
