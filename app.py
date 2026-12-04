@@ -54,14 +54,57 @@ pages = [
 # Build the sidebar navigation and run whichever page is selected
 pg = st.navigation(pages)
 
-# SAMueL banner at the top of every page, drawn here once rather than in each page
-st.image(str(ASSETS / "samuel_banner.svg"), width=220)
+# Keep the logo and page links fixed at the top of the sidebar, so they stay
+# visible when a page has many sidebar settings: only the settings part scrolls.
+# The page banner (below) is kept at the top of the page in the same way.
+# Uses Streamlit's own test ids for the sidebar parts (check after upgrades).
+st.html("""
+<style>
+[data-testid="stSidebarContent"] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+[data-testid="stSidebarHeader"], [data-testid="stSidebarNav"] {
+    flex: 0 0 auto;
+}
+[data-testid="stSidebarUserContent"] {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+/* Banner and disclaimer stay at the very top of the page while it scrolls.
+   Streamlit wraps the banner container in a layout wrapper of the same height, so
+   the wrapper is the element made sticky. Opaque background so scrolled content
+   passes underneath it. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-page_banner) {
+    position: sticky;
+    top: 0;
+    z-index: 990;
+    background-color: white;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+/* Remove the empty space above the banner: Streamlit's toolbar is made
+   transparent (its buttons stay on the right) and the page's top padding is cut. */
+[data-testid="stHeader"] {
+    background: transparent;
+}
+[data-testid="stMainBlockContainer"] {
+    padding-top: 0.5rem;
+}
+</style>
+""")
 
-# Disclaimer on every page, so no result is read as clinical advice
-st.warning(
-    "**These results are not intended as a clinical decision aid.** They are for "
-    "research and teaching purposes only.",
-    icon=":material/warning:",
-)
+# SAMueL banner and disclaimer at the top of every page, drawn here once rather
+# than in each page. The keyed container lets the CSS below keep them in view
+# while the page scrolls.
+with st.container(key="page_banner"):
+    st.image(str(ASSETS / "samuel_banner.svg"), width=220)
+    # Disclaimer on every page, so no result is read as clinical advice
+    st.warning(
+        "**These results are not intended as a clinical decision aid.** They are for "
+        "research and teaching purposes only.",
+        icon=":material/warning:",
+    )
 
 pg.run()
