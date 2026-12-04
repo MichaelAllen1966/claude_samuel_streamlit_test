@@ -187,10 +187,11 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None):
     # Axis long enough for the bars, their intervals and any comparison ticks
     x_max = max(df["high"].max(),
                 cmp_df["all_teams"].max() if compare is not None else 0)
-    # Vega cuts labels at 180 px by default, which hid the combined scenario
-    # names; allow room for the longest ("Speed + Onset known + ...")
+    # Scenario names are drawn as a text layer (see names below), not as axis
+    # labels: Vega dropped every other axis label on some charts even with
+    # labelOverlap off, whereas a text mark is always drawn, one per bar
     y = alt.Y("scenario:N", sort=order, title=None,
-              axis=alt.Axis(labelLimit=420))
+              axis=alt.Axis(labels=False, ticks=False))
     bars = alt.Chart(df).mark_bar().encode(
         # Bracketed units on a second line: in a half-width chart the full
         # title is wider than the chart and Vega cuts it off
@@ -210,7 +211,11 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None):
         y=y, x="high:Q", text="text:N")
     base_line = alt.Chart(pd.DataFrame({"x": [base_value]})).mark_rule(
         color="#555555", strokeDash=[4, 3]).encode(x="x:Q")
-    layers = [bars, errors, base_line, labels]
+    # Scenario name for every bar, right-aligned just left of the axis
+    names = alt.Chart(df).mark_text(align="right", dx=-8, fontSize=12,
+                                    color="#555555").encode(
+        y=y, x=alt.value(0), text="scenario:N")
+    layers = [bars, errors, base_line, labels, names]
     title = [f"Black lines: 95% interval across {info['trials']} simulation runs"]
     if compare is not None:
         layers.append(alt.Chart(cmp_df).mark_tick(
@@ -221,7 +226,8 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None):
                                  format=fmt)]))
         title.append("Pink ticks: all teams combined")
     return alt.layer(*layers).properties(
-        height=32 * len(df) + 20,
+        # 44 px per bar, so rows are well spaced and easy to read
+        height=44 * len(df) + 20,
         title=alt.TitleParams(title, fontSize=12, fontWeight="normal",
                               color="#555555", anchor="start"))
 
@@ -705,14 +711,14 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                 f"Ischaemic stroke with NIHSS > 5, arriving by ambulance: "
                 f"{nihss_text(selected_teams)}. Results are per 1,000 of these patients.")
 
-        c1, c2 = st.columns(2)
-        for column, metric, colour in [(c1, spec["use_metric"], USE_COLOUR),
-                                       (c2, spec["outcome_metric"], OUTCOME_COLOUR)]:
+        # Use and outcome charts one below the other, each full width
+        for metric, colour in [(spec["use_metric"], USE_COLOUR),
+                              (spec["outcome_metric"], OUTCOME_COLOUR)]:
             label, fmt = metrics[metric]
             # All teams combined as a comparison whenever something narrower
             # (a team or a group of teams) is selected
             compare = None if team == ALL_TEAMS else team_results(model, ALL_TEAMS)
-            column.altair_chart(
+            st.altair_chart(
                 scenario_chart(results, metric, label, fmt, colour, compare),
                 width="stretch")
         st.caption(
