@@ -161,7 +161,7 @@ def scenario_label(scenario):
 # ---------------------------------------------------------------------------
 
 def scenario_chart(results, metric, label, fmt, colour, compare=None,
-                   heading=None):
+                   heading=None, starred=None):
     """Bar chart of one metric by scenario, with 95% intervals across trials.
 
     Scenarios are listed down the y axis so their (sometimes long) combined
@@ -172,7 +172,10 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None,
 
     compare: optional results for all teams combined. When a team or group is
     selected, a tick on each row marks the all-teams value for that scenario,
-    so the selection can be compared with all teams row by row."""
+    so the selection can be compared with all teams row by row.
+
+    starred: optional text; scenarios whose names contain it are marked
+    with " *", explained in a note under the chart."""
     df = results[["scenario_label", f"{metric}_mean", f"{metric}_low_95",
                   f"{metric}_high_95"]].copy()
     df.columns = ["scenario", "mean", "low", "high"]
@@ -182,6 +185,8 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None,
         f"{m:{fmt}}" if is_base else f"{m:{fmt}} ({m - base_value:+{fmt}})"
         for m, is_base in zip(df["mean"], df["is_base"])]
     order = list(df["scenario"])
+    df["name"] = [f"{s} *" if starred and starred in s else s
+                  for s in df["scenario"]]
     if compare is not None:
         cmp_df = compare[["scenario_label", f"{metric}_mean"]].copy()
         cmp_df.columns = ["scenario", "all_teams"]
@@ -215,7 +220,7 @@ def scenario_chart(results, metric, label, fmt, colour, compare=None,
     # Scenario name for every bar, right-aligned just left of the axis
     names = alt.Chart(df).mark_text(align="right", dx=-8, fontSize=12,
                                     color="#555555").encode(
-        y=y, x=alt.value(0), text="scenario:N")
+        y=y, x=alt.value(0), text="name:N")
     layers = [bars, errors, base_line, labels, names]
     title = [f"Black lines: 95% interval across {info['trials']} simulation runs"]
     if compare is not None:
@@ -381,6 +386,21 @@ def improvements_table(results, levers, spec):
     return pd.DataFrame(rows)
 
 
+def thrombectomy_outcome_note(results):
+    """Note under the thrombectomy outcomes chart: the benefit includes
+    thrombolysis, and onset known changes thrombolysis use as well."""
+    ivt = results.set_index("scenario")["thrombolysis_pct_mean"]
+    base, onset = ivt["base"], ivt["onset"]
+    return (
+        "Outcome benefit is from thrombolysis and thrombectomy together: "
+        "patients in this model can receive either or both. "
+        f"\\* Onset known also raises thrombolysis use (from {base:.1f}% "
+        f"to {onset:.1f}% of patients), as more patients are known to "
+        "arrive in time for it. Much of the outcome gain in the starred "
+        "scenarios comes from this extra thrombolysis, not from "
+        "thrombectomy.")
+
+
 def scenario_definitions(model, info):
     """Short definition of each scenario, with this run's targets, shown under
     the scenario charts so the bars can be read without opening the methods."""
@@ -406,7 +426,8 @@ def scenario_definitions(model, info):
             ("Current practice", "each team's pathway as now (simulated)."),
             ("Onset known", f"proportion with a known onset time raised to "
                             f"{mt['onset_known_target_pct']:.1f}% (upper quartile of "
-                            f"teams), if lower."),
+                            f"teams), if lower. This also raises thrombolysis use, as more "
+                            f"patients are known to arrive in time for it."),
             ("Thrombectomy rate", f"thrombectomy for arrivals within "
                                   f"{mt['arrival_window_mins'] // 60} hours raised to "
                                   f"the thrombectomy-centre rate "
@@ -659,7 +680,8 @@ are IVT-only units. {mt['ivt_given_mt_pct']:.0f}% of thrombectomy patients are
 assumed to also receive thrombolysis. Scenarios:
 
 - **Onset known:** proportion with known onset raised to
-  {mt['onset_known_target_pct']:.1f}% (upper quartile of teams), if lower.
+  {mt['onset_known_target_pct']:.1f}% (upper quartile of teams), if lower. This also raises
+  thrombolysis use, as more patients are known to arrive in time for it.
 - **Thrombectomy rate:** raised to the rate at thrombectomy centres
   ({mt['mt_rate_mt_centres_pct']:.1f}% of arrivals within 6 hours), if lower.
 - **Net delay:** the extra delay to thrombectomy for patients first seen at an
@@ -674,7 +696,8 @@ patient's chance of each modified Rankin Scale (mRS) score from the time to
 treatment and whether they have a large vessel occlusion (LVO). Results are
 the change compared with no treatment, per 1,000 patients: additional patients
 with mRS 0-1 (thrombolysis) or mRS 0-2 (thrombectomy), total mRS points
-reduced, and utility gained.
+reduced, and utility gained. In the thrombectomy model the benefit is from
+thrombolysis and thrombectomy together.
 
 **Uncertainty.** Each team is simulated {info['trials']} times per scenario,
 with the same random numbers in every scenario so that differences between
@@ -725,10 +748,16 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
             # All teams combined as a comparison whenever something narrower
             # (a team or a group of teams) is selected
             compare = None if team == ALL_TEAMS else team_results(model, ALL_TEAMS)
+            # Onset known also raises thrombolysis, so on the thrombectomy
+            # outcomes chart its bars are starred and a note added beneath
+            starred = ("Onset known" if model == "thrombectomy"
+                       and metric == spec["outcome_metric"] else None)
             st.altair_chart(
                 scenario_chart(results, metric, label, fmt, colour, compare,
-                               heading=heading),
+                               heading=heading, starred=starred),
                 width="stretch")
+            if starred:
+                st.caption(thrombectomy_outcome_note(results))
         st.caption(
             f"Bars are means of {info['trials']} simulation runs. Labels show "
             f"each value and, in brackets, the change from current practice (dashed "

@@ -23,11 +23,17 @@ the target group (infarction and NIHSS > 5) are simulated as follows:
 Results are per 1,000 patients in the target group (all arrivals), so
 treatment of patients with unknown onset or later arrival is not included.
 
-Outcomes come from the stroke-outcome continuous model. MT patients are
-LVO; IVT-only patients are LVO with the pooled observed proportion, else
-nLVO. For patients receiving both, stroke-outcome uses whichever treatment
-gives the better outcome. Outcome change is relative to no treatment. The
-good outcome reported for this model is mRS 0-2 (mRS 0-1 is also kept).
+Outcomes come from the stroke-outcome continuous model. Each patient
+has an LVO status that is sampled once and is the same in every scenario,
+so a scenario never changes a patient's stroke type. A team's LVO
+proportion (eligible patients) is fixed at current practice: its
+thrombectomy rate plus, for the rest, the pooled LVO proportion recorded
+among thrombolysis-only patients. Only LVO patients can have thrombectomy
+(probability p_mt / p_lvo), so extra thrombectomy in a scenario goes to
+LVO patients. For patients receiving both, stroke-outcome uses whichever
+treatment gives the better outcome. Outcome change is relative to no
+treatment. The good outcome reported for this model is mRS 0-2 (mRS 0-1
+is also kept).
 
 Net delay (IVT-only teams)
 --------------------------
@@ -309,6 +315,15 @@ class ThrombectomyModel:
         sigma_cols = [c for c in self.params if c.endswith('_sigma')]
         self.params[sigma_cols] = self.params[sigma_cols].fillna(0)
 
+        # Proportion of eligible patients with LVO, fixed at current
+        # practice: the thrombectomy rate plus, for other eligible patients,
+        # the pooled LVO proportion recorded among thrombolysis-only
+        # patients. Scenarios that raise the thrombectomy rate treat more
+        # of these LVO patients (p_mt / p_lvo is capped at 1).
+        self.params['p_lvo'] = (
+            self.params['p_mt'] +
+            (1 - self.params['p_mt']) * pooled['p_lvo_ivt_only'])
+
         # Untreated cumulative mRS probabilities (columns mRS<=0 ... mRS<=6)
         mrs_dists = outcome_utilities.import_mrs_dists_from_file()
         self.p_cum_untreated = {
@@ -344,25 +359,31 @@ class ThrombectomyModel:
         known = rng.random(shape) < row['p_known']
         in_window = rng.random(shape) < row['p_within_window']
         eligible = known & in_window
-        mt = eligible & (rng.random(shape) < row['p_mt'])
+        # LVO status is a property of the patient, sampled once and the same
+        # in every scenario (common random numbers). Only LVO patients can
+        # have thrombectomy, so extra thrombectomy in a scenario goes to LVO
+        # patients and never changes a patient's stroke type.
+        u_mt = rng.random(shape)
         u_ivt = rng.random(shape)
-        ivt = eligible & np.where(mt, u_ivt < row['p_ivt_given_mt'],
-                                  u_ivt < row['p_ivt_given_no_mt'])
         ota = np.minimum(
             rng.lognormal(row['ota_mu'], row['ota_sigma'], shape),
             self.pooled['arrival_window_mins'])
         atp = rng.lognormal(row['atp_mu'], row['atp_sigma'], shape)
         otn = rng.lognormal(row['otn_mu'], row['otn_sigma'], shape)
         otp = ota + atp
-        lvo_if_ivt_only = rng.random(shape) < self.pooled['p_lvo_ivt_only']
-        return dict(n=n, mt=mt, ivt=ivt, otn=otn, otp=otp,
-                    lvo_if_ivt_only=lvo_if_ivt_only)
+        lvo = rng.random(shape) < row['p_lvo']
+        p_mt_given_lvo = (min(row['p_mt'] / row['p_lvo'], 1.0)
+                          if row['p_lvo'] > 0 else 0.0)
+        mt = eligible & lvo & (u_mt < p_mt_given_lvo)
+        ivt = eligible & np.where(mt, u_ivt < row['p_ivt_given_mt'],
+                                  u_ivt < row['p_ivt_given_no_mt'])
+        return dict(n=n, mt=mt, ivt=ivt, otn=otn, otp=otp, lvo=lvo)
 
     def simulate_team(self, row, rng):
         """Simulate `trials` replications of one team's target group."""
         s = self._sample_team(row, rng)
         n, mt, ivt, otn, otp = s['n'], s['mt'], s['ivt'], s['otn'], s['otp']
-        lvo_if_ivt_only = s['lvo_if_ivt_only']
+        lvo = s['lvo']
 
         results = pd.DataFrame(index=pd.RangeIndex(self.trials, name='trial'))
         results['thrombectomy_pct'] = mt.mean(axis=1) * 100
@@ -379,7 +400,7 @@ class ThrombectomyModel:
             return results
         mt_t = mt[treated]
         ivt_t = ivt[treated]
-        stroke_type = np.where(mt_t | lvo_if_ivt_only[treated], 2, 1)
+        stroke_type = np.where(lvo[treated], 2, 1)
         outcome = self.calculate_outcomes(
             stroke_type, ivt_t, np.where(ivt_t, otn[treated], 0.0),
             mt_t, np.where(mt_t, otp[treated], 0.0))
