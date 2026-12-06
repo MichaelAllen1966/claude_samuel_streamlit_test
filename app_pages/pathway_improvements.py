@@ -98,8 +98,8 @@ MODELS = {
             "thrombolysis_pct": ("Thrombolysis (% of patients)", ".1f"),
             "onset_to_puncture_mins": ("Onset-to-puncture (mean minutes)", ".0f"),
             "additional_mrs_0_2_per_1000":
-                ("Additional ischaemic stroke patients with NIHSS > 5patients with mRS 0-2 (per 1,000 patients)", ".1f"),
-            "mrs_reduction_per_1000": ("mRS points reduced (per 1,000 patients)", ".1f"),
+                ("Additional ischaemic stroke patients with NIHSS > 5 with mRS 0-2 (per 1,000 patients)", ".1f"),
+            "mrs_reduction_per_1000": ("mRS points reduced (per 1,000 patients)",".1f"),
             "utility_gain_per_1000": ("Utility gain (per 1,000 patients)", ".1f"),
         },
         "use_metric": "thrombectomy_pct",
