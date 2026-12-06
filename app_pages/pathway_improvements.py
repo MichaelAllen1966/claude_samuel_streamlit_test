@@ -94,7 +94,7 @@ MODELS = {
         "tab": "Thrombectomy (ischaemic stroke, NIHSS > 5)",
         "population": "ambulance patients with ischaemic stroke and NIHSS > 5",
         "metrics": {
-            "thrombectomy_pct": ("Thrombectomy (% of patients)", ".1f"),
+            "thrombectomy_pct": ("Thrombectomy (% of ischaemic stroke patients with NIHSS > 5)", ".1f"),
             "thrombolysis_pct": ("Thrombolysis (% of patients)", ".1f"),
             "onset_to_puncture_mins": ("Onset-to-puncture (mean minutes)", ".0f"),
             "additional_mrs_0_2_per_1000":
