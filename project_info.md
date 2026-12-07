@@ -82,6 +82,10 @@ Scripts in `data_processing/` read patient-level data from `data/` and write agg
 - Downloads: selected teams/years (all statistics, raw values), all teams and years, and a data dictionary.
 - Figures: strip plots of all teams for chosen measures (selected teams in red, national value as dashed line); funnel plots for thrombolysis/thrombectomy rates with 95% and 99.8% control limits, by default widened for overdispersion using Spiegelhalter (2005) additive random effects with z-scores winsorised at 10% (toggle to switch off; no case-mix adjustment); one feature over time; relation between two features with an optional OLS regression line, 95% confidence band, and slope (95% CI), r, R² and p across teams (scipy).
 
+## Thrombolysis decisions page
+
+Uses `streamlit_data/thrombolysis/` from `notebooks/01_thrombolysis_model.ipynb` (thrombolysis decisions model, benchmark teams, prototypes) and `notebooks/02_outcome_model.ipynb` (discharge outcome model). Both models use nine patient characteristics: prior mRS, NIHSS, age, AF on anticoagulants, onset-to-arrival, arrival-to-scan, precise onset known, onset during sleep and diabetes (added December 2026; a sidebar toggle). Prototypes are those of SAMueL-2 with no diabetes. The sidebar is built from `patient_features` in the info file, so adding a feature needs a widget in the sidebar and a retrain of both notebooks.
+
 ## Pathway improvements page
 
 Methods are those of the SAMueL-3 notebook `8_clinical_pathway_simulation/01_pathway_improvement.ipynb` (https://github.com/samuel-book/samuel-3), with the same settings (2024-2025, ambulance arrivals, teams with at least 100 admissions, seed 42) except 100 simulation trials per team and scenario (the notebook uses 30). Its modules are copied into `data_processing/pathway_utils/` (without the matplotlib `plotting` module); keep them in step with that repository.

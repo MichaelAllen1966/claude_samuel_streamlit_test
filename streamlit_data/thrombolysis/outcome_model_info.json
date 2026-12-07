@@ -9,6 +9,7 @@
     "arrival_to_scan_time",
     "precise_onset_known",
     "onset_during_sleep",
+    "diabetes",
     "thrombolysis",
     "onset_to_thrombolysis_time"
   ],
@@ -19,27 +20,27 @@
   ],
   "scan_to_thrombolysis_assumed_minutes": 15,
   "cohort_admissions": 105096,
-  "n_rounds": 1053,
+  "n_rounds": 950,
   "hyperparameters": {
-    "max_depth": 7.0,
-    "learning_rate": 0.02656385748409851,
-    "min_child_weight": 10.816135231447664,
-    "subsample": 0.751481696988914,
-    "colsample_bytree": 0.5241306076822697,
-    "reg_lambda": 0.0012220984123910712,
-    "gamma": 2.7217109077142423
+    "max_depth": 6.0,
+    "learning_rate": 0.02238571130161965,
+    "min_child_weight": 12.308435824864862,
+    "subsample": 0.6317659709750548,
+    "colsample_bytree": 0.6243554627215364,
+    "reg_lambda": 0.0019344423688742165,
+    "gamma": 2.5591469045600563
   },
   "tuning": {
     "n_trials": 75.0,
-    "starting_validation_loss": 0.6695192769325766,
-    "best_validation_loss": 0.6684961460472273,
-    "best_trial": 56.0
+    "starting_validation_loss": 0.6688288240091828,
+    "best_validation_loss": 0.6677237857553175,
+    "best_trial": 16.0
   },
   "cross_validated_performance": {
-    "log_loss": 0.6717940311729134,
+    "log_loss": 0.670652898778224,
     "log_loss_baseline": 0.9328078255989343,
-    "auc_0": 0.8509559810787881,
-    "auc_1": 0.769852205844718,
-    "auc_2": 0.8674799778143728
+    "auc_0": 0.8517128468302426,
+    "auc_1": 0.7706675573098246,
+    "auc_2": 0.8679732960208874
   }
 }

@@ -153,7 +153,7 @@ BENCHMARK = set(t_info["benchmark_teams"])
 THRESHOLD = t_info["decision_threshold"]
 
 # Toggles need True/False; the prototypes store 0/1
-TOGGLES = ["precise_onset_known", "onset_during_sleep", "afib_anticoagulant"]
+TOGGLES = ["precise_onset_known", "onset_during_sleep", "afib_anticoagulant", "diabetes"]
 
 
 def set_patient(prototype):
@@ -194,6 +194,11 @@ with st.sidebar:
               help="Off: the onset time is a best estimate.")
     st.toggle("Stroke began during sleep", key="td_onset_during_sleep")
     st.toggle("Atrial fibrillation, taking anticoagulants", key="td_afib_anticoagulant")
+    # Diabetes is an input to both models, so it changes the predicted decisions and outcomes.
+    # The prototypes have no diabetes (it was not a SAMueL-2 prototype characteristic),
+    # so the user switches it on to see its effect for any prototype.
+    st.toggle("Diabetes", key="td_diabetes",
+              help="Diabetes recorded before this admission.")
 
 # A setting missing from session state falls back to the default prototype
 _default = PROTOTYPES[DEFAULT_PROTOTYPE]
@@ -227,7 +232,7 @@ with st.expander("Data used to make the model"):
 - Patients with an ischaemic stroke (infarction) only, a known onset time,
   and a brain scan within 4 hours of onset. Predictions do not apply to
   haemorrhagic stroke, for which thrombolysis is not used.
-- The model uses eight patient details (those in the sidebar) and the stroke team.
+- The model uses {len(t_info['patient_features'])} patient details (those in the sidebar) and the stroke team.
 
 | Probability of thrombolysis | Decision |
 |---|---|
@@ -346,7 +351,7 @@ st.header("Results for patient prototypes")
 st.markdown(
     "Patient prototypes are variations on the ideal candidate for thrombolysis: a "
     "patient who arrives quickly, has a moderately severe stroke, no prior "
-    "disability, a precisely known onset time, and is under 80. The bars show the "
+    "disability, a precisely known onset time, no diabetes, and is under 80. The bars show the "
     "mean probability across benchmark teams; dots show highlighted teams."
 )
 proto = prototype_probs.copy()
