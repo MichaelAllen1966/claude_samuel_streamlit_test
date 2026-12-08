@@ -11,8 +11,9 @@ the target group (infarction and NIHSS > 5) are simulated as follows:
    patients only.
 3. Thrombectomy (eligible only): Bernoulli(p_mt).
 4. Thrombolysis (eligible only), given at the first (IVT) unit:
-   Bernoulli(p_ivt_given_mt) for MT patients (default an assumed 0.75 for
-   all teams; see `ivt_given_mt`) and the team's observed
+   Bernoulli(p_ivt_given_mt) for MT patients (the team's observed
+   proportion, or the pooled one if the team has fewer than `min_n` MT
+   patients; see `ivt_given_mt`), before thrombectomy, and the team's observed
    Bernoulli(p_ivt_given_no_mt) for others.
 5. Times: onset-to-arrival (capped at the arrival window) and
    arrival-to-puncture for MT patients, and onset-to-needle for IVT
@@ -52,8 +53,8 @@ Scenarios
 ---------
 * onset: proportion with known onset raised to the upper quartile across
   teams (target group only), if currently lower.
-* mt_rate: thrombectomy rate (eligible patients) raised to the pooled
-  MT-centre rate, if currently lower.
+* mt_rate: thrombectomy rate (eligible patients) raised to the upper
+  quartile across thrombectomy centres, if currently lower.
 * net_delay: net delay at IVT-only teams reduced to a target (default: the
   lower quartile across IVT-only teams with their own estimate), if
   currently higher. Transfer time is unchanged. Applied as a shift of the
@@ -122,7 +123,8 @@ def calculate_mt_parameters(data, transfer_mins,
         Column flagging that the (first) team is a thrombectomy centre.
         A team is an MT centre if at least half its records are flagged.
     min_n : int
-        Minimum patients for a team-level time distribution or net delay;
+        Minimum patients for a team-level time distribution, net delay or
+        proportion of MT patients given IVT;
         below this, pooled values are used.
     min_nihss : int
         Lowest NIHSS included (6 = NIHSS > 5).
@@ -170,6 +172,10 @@ def calculate_mt_parameters(data, transfer_mins,
     pooled['net_delay_ivt_only'] = (
         pooled['median_atp_ivt_only'] - pooled['median_atp_mt_centres'] -
         pooled['median_transfer_ivt_only'])
+    # Observed thrombolysis (at the first unit, before thrombectomy) among
+    # eligible MT patients. Used for teams with fewer than min_n MT patients,
+    # whose own proportion would be too unstable (often 0 or 1).
+    pooled['p_ivt_given_mt'] = ivt[e_mt].mean()
     ivt_not_mt = group[eligible & ivt & ~mt]
     pooled['p_lvo_ivt_only'] = (
         (ivt_not_mt['lvo'] == 1).sum() / ivt_not_mt['lvo'].notna().sum())
@@ -197,7 +203,9 @@ def calculate_mt_parameters(data, transfer_mins,
                'p_within_window': e[k].mean() if k.any() else 0.0,
                'p_mt': m[e].mean() if e.any() else 0.0,
                'p_ivt': i[e].mean() if e.any() else 0.0,
-               'p_ivt_given_mt': i[e & m].mean() if (e & m).any() else 0.0,
+               'p_ivt_given_mt': (i[e & m].mean() if (e & m).sum() >= min_n
+                                  else pooled['p_ivt_given_mt']),
+               'ivt_given_mt_from_team': bool((e & m).sum() >= min_n),
                'p_ivt_given_no_mt': (i[e & ~m].mean()
                                      if (e & ~m).any() else 0.0),
                'mt_n': int((e & m).sum())}
@@ -259,12 +267,17 @@ class ThrombectomyModel:
         Base random seed (common random numbers across scenarios).
     onset_known_quantile : float
         Quantile of teams' p_known used as the onset target.
+    mt_rate_quantile : float
+        Quantile of thrombectomy centres' p_mt used as the thrombectomy rate
+        target (centres show what is achievable with thrombectomy on site).
     net_delay_target : float or None
         Target net delay (minutes) for IVT-only teams. None uses the lower
         quartile of team-level net delays.
     ivt_given_mt : float or None
-        Proportion of MT patients also receiving IVT (at the first unit),
-        applied to all teams. None uses each team's observed proportion.
+        Proportion of MT patients also receiving IVT (at the first unit,
+        before thrombectomy), applied to all teams. None (default) uses each
+        team's observed proportion (pooled where the team has fewer than
+        `min_n` MT patients; see `calculate_mt_parameters`).
     cap_net_delay : bool
         Cap IVT-only teams' net delay at the Tukey fences (Q1 - k*IQR,
         Q3 + k*IQR, k = `iqr_multiplier`) of team-level estimates, shifting
@@ -275,13 +288,19 @@ class ThrombectomyModel:
     """
 
     def __init__(self, params, pooled, trials=30, seed=42,
-                 onset_known_quantile=0.75, net_delay_target=None,
-                 ivt_given_mt=0.75, cap_net_delay=True, iqr_multiplier=1.5):
+                 onset_known_quantile=0.75, mt_rate_quantile=0.75,
+                 net_delay_target=None,
+                 ivt_given_mt=None, cap_net_delay=True, iqr_multiplier=1.5):
         self.params = params.copy()
         self.pooled = pooled
         self.trials = trials
         self.seed = seed
         self.onset_target = params['p_known'].quantile(onset_known_quantile)
+        # Thrombectomy rate target: upper quartile of MT centres' own rates
+        # (rather than their pooled rate), mirroring the onset target, so the
+        # target is a rate that a quarter of centres already achieve.
+        self.mt_rate_target = params.loc[params['mt_centre'], 'p_mt'].quantile(
+            mt_rate_quantile)
 
         # Cap outlying net delays (IVT-only teams)
         self.net_delay_fences = None
@@ -339,7 +358,7 @@ class ThrombectomyModel:
                 p['p_known'] = np.maximum(p['p_known'], self.onset_target)
             elif change == 'mt_rate':
                 p['p_mt'] = np.maximum(
-                    p['p_mt'], self.pooled['mt_rate_mt_centres'])
+                    p['p_mt'], self.mt_rate_target)
             elif change == 'net_delay':
                 reduction = np.where(
                     ~p['mt_centre'],
