@@ -386,14 +386,19 @@ def improvements_table(results, levers, spec):
     return pd.DataFrame(rows)
 
 
-def thrombectomy_outcome_note(results):
+def thrombectomy_outcome_note(results, ivt_given_mt_pct):
     """Note under the thrombectomy outcomes chart: the benefit includes
-    thrombolysis, and onset known changes thrombolysis use as well."""
+    thrombolysis (with the observed share of thrombectomy patients given it
+    first, all teams combined, as team-level shares are not in the app's
+    data), and onset known changes thrombolysis use as well."""
     ivt = results.set_index("scenario")["thrombolysis_pct_mean"]
     base, onset = ivt["base"], ivt["onset"]
     return (
         "Outcome benefit is from thrombolysis and thrombectomy together: "
         "patients in this model can receive either or both. "
+        f"Across all teams, {ivt_given_mt_pct:.1f}% of thrombectomy patients "
+        "receive thrombolysis first, at the unit they first arrive at (each "
+        "team's observed proportion is used in the model). "
         f"\\* Onset known also raises thrombolysis use (from {base:.1f}% "
         f"to {onset:.1f}% of patients), as more patients are known to "
         "arrive in time for it. Much of the outcome gain in the starred "
@@ -759,7 +764,8 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                                heading=heading, starred=starred),
                 width="stretch")
             if starred:
-                st.caption(thrombectomy_outcome_note(results))
+                st.caption(thrombectomy_outcome_note(
+                    results, info["thrombectomy"]["ivt_given_mt_pct"]))
         st.caption(
             f"Bars are means of {info['trials']} simulation runs. Labels show "
             f"each value and, in brackets, the change from current practice (dashed "
