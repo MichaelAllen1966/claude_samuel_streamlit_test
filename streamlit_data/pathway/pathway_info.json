@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-05",
+  "created": "2026-12-08",
   "years": [
     2024,
     2025
@@ -61,12 +61,14 @@
     "mt_centres": 25,
     "ivt_only_units": 87,
     "mt_rate_mt_centres_pct": 23.418557196014884,
+    "mt_rate_target_pct": 26.708860759493668,
     "onset_known_target_pct": 90.03312863606982,
     "net_delay_target_mins": 42.75,
     "net_delay_pooled_mins": 62.0,
     "median_atp_mt_centres": 129.0,
     "median_atp_ivt_only": 225.0,
-    "ivt_given_mt_pct": 75.0,
+    "ivt_given_mt_pct": 60.17167381974249,
+    "ivt_given_mt_own_teams": 105,
     "net_delay_fences": [
       -14.25,
       137.75

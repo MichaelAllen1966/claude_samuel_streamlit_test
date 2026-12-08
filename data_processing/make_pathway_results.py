@@ -89,8 +89,8 @@ MT_CENTRE_COL = "thrombectomy_centre"
 MT_ARRIVAL_WINDOW = 360     # Thrombectomy model: arrival within 6 hours
 MIN_N = 10                  # Min patients for a team's own time estimate
 NET_DELAY_TARGET = None     # None = lower quartile of IVT-only teams
-IVT_GIVEN_MT = 0.75         # Assumed share of thrombectomy patients also
-                            # given thrombolysis (not reliably recorded)
+IVT_GIVEN_MT = None         # None = each team's observed share of thrombectomy
+                            # patients given thrombolysis (pooled if < MIN_N)
 CAP_NET_DELAY = True        # The notebook's own 1.5 x IQR cap on net delay
 IQR_MULTIPLIER = 1.5        # Fences for pulling in outlying parameters
 
@@ -454,12 +454,15 @@ def main():
             "mt_centres": int(mt_params["mt_centre"].sum()),
             "ivt_only_units": int((~mt_params["mt_centre"]).sum()),
             "mt_rate_mt_centres_pct": float(mt_pooled["mt_rate_mt_centres"] * 100),
+            "mt_rate_target_pct": float(mt_model.mt_rate_target * 100),
             "onset_known_target_pct": float(mt_model.onset_target * 100),
             "net_delay_target_mins": float(mt_model.net_delay_target),
             "net_delay_pooled_mins": float(mt_pooled["net_delay_ivt_only"]),
             "median_atp_mt_centres": float(mt_pooled["median_atp_mt_centres"]),
             "median_atp_ivt_only": float(mt_pooled["median_atp_ivt_only"]),
-            "ivt_given_mt_pct": IVT_GIVEN_MT * 100,
+            "ivt_given_mt_pct": (IVT_GIVEN_MT * 100 if IVT_GIVEN_MT is not None
+                                 else float(mt_pooled["p_ivt_given_mt"] * 100)),
+            "ivt_given_mt_own_teams": int(mt_params["ivt_given_mt_from_team"].sum()),
             "net_delay_fences": [float(low), float(high)],
             "ivt_only_with_own_net_delay": int(ivt_only["net_delay_from_team"].sum()),
             "values_pulled_in": int(len(mt_report)),

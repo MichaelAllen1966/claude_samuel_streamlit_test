@@ -348,7 +348,7 @@ def improvement_levers(model, p, info):
                 max(p["onset_to_arrival_median"] - tl["ambo_saving_mins"], 1), " min"),
         }
     onset_target = max(p["onset_known_pct"], mt["onset_known_target_pct"])
-    mt_target = max(p["thrombectomy_pct"], mt["mt_rate_mt_centres_pct"])
+    mt_target = max(p["thrombectomy_pct"], mt["mt_rate_target_pct"])
     if p["mt_centre"]:
         # Net delay is the extra delay from first attending a unit that has to
         # transfer patients, so it does not apply to thrombectomy centres
@@ -430,8 +430,8 @@ def scenario_definitions(model, info):
                             f"patients are known to arrive in time for it."),
             ("Thrombectomy rate", f"thrombectomy for arrivals within "
                                   f"{mt['arrival_window_mins'] // 60} hours raised to "
-                                  f"the thrombectomy-centre rate "
-                                  f"({mt['mt_rate_mt_centres_pct']:.1f}%), if lower."),
+                                  f"the upper quartile of thrombectomy centres "
+                                  f"({mt['mt_rate_target_pct']:.1f}%), if lower."),
             ("Net delay", f"extra delay to thrombectomy at IVT-only units, beyond "
                           f"the transfer journey, cut to "
                           f"{mt['net_delay_target_mins']:.0f} minutes (lower quartile), "
@@ -676,14 +676,16 @@ admissions; {mt['eligible']:,} arriving within
 {mt['arrival_window_mins'] // 60} hours of known onset, who are the only ones
 who can be treated in the model), counted at the team they first arrived at.
 {mt['mt_centres']} teams are thrombectomy centres and {mt['ivt_only_units']}
-are IVT-only units. {mt['ivt_given_mt_pct']:.0f}% of thrombectomy patients are
-assumed to also receive thrombolysis. Scenarios:
+are IVT-only units. Thrombectomy patients receive thrombolysis at the unit they
+first arrived at, before thrombectomy, at each team's observed rate
+({mt['ivt_given_mt_pct']:.0f}% across all teams; teams with few thrombectomy
+patients use this pooled rate). Scenarios:
 
 - **Onset known:** proportion with known onset raised to
   {mt['onset_known_target_pct']:.1f}% (upper quartile of teams), if lower. This also raises
   thrombolysis use, as more patients are known to arrive in time for it.
-- **Thrombectomy rate:** raised to the rate at thrombectomy centres
-  ({mt['mt_rate_mt_centres_pct']:.1f}% of arrivals within 6 hours), if lower.
+- **Thrombectomy rate:** raised to {mt['mt_rate_target_pct']:.1f}% of arrivals
+  within 6 hours (upper quartile of thrombectomy centres), if lower.
 - **Net delay:** the extra delay to thrombectomy for patients first seen at an
   IVT-only unit, beyond the journey itself (median arrival-to-puncture at the
   unit, minus that at thrombectomy centres, minus the expected road transfer
