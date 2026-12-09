@@ -742,7 +742,7 @@ for tab, (model, spec) in zip(tabs, MODELS.items()):
                     f"{_a:,} admissions.")
         if model == "thrombectomy":
             st.markdown(
-                f"Ischaemic stroke with NIHSS > 5, arriving by ambulance: "
+                f"**Ischaemic stroke with NIHSS > 5, arriving by ambulance:** "
                 f"{nihss_text(selected_teams)}. Results are per 1,000 of these patients.")
 
         # Use and outcome charts one below the other, each full width, each
