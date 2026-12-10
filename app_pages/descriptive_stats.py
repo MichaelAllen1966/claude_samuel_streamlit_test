@@ -39,7 +39,18 @@ COLOUR_OTHER = [140, 140, 140]
 # Statistics offered in chart selectors, and short labels for chart axes
 # (without the "median (IQR)" suffix used in tables)
 FEATURES = [s.column for s in STATS]
-LABEL = {s.column: s.label.replace(": median (IQR)", "") for s in STATS}
+
+
+def chart_label(stat):
+    """Axis label for a statistic; median statistics say so, e.g.
+    "Median arrival-to-scan time (minutes)"."""
+    label = stat.label.replace(": median (IQR)", "")
+    if stat.column.startswith("median_") and "median" not in label.lower():
+        label = "Median " + label[0].lower() + label[1:]
+    return label
+
+
+LABEL = {s.column: chart_label(s) for s in STATS}
 
 
 # ---------------------------------------------------------------------------
