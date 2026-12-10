@@ -201,7 +201,6 @@ STRIP_DEFAULT = [
     "median_arrival_to_thrombolysis",
     "pct_thrombectomy",
     "median_arrival_to_thrombectomy",
-    "pct_thrombectomy_transferred",
     "pct_discharge_mrs_0_2",
 ]
 
