@@ -198,10 +198,10 @@ STRIP_DEFAULT = [
     "pct_arrive_within_4hrs",
     "median_arrival_to_scan",
     "pct_thrombolysis",
+    "median_scan_to_thrombolysis",
     "median_arrival_to_thrombolysis",
     "pct_thrombectomy",
     "median_arrival_to_thrombectomy",
-    "pct_discharge_mrs_0_2",
 ]
 
 # Columns in descriptive_stats.csv that are not statistics in STATS
