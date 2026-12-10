@@ -24,13 +24,6 @@ pages = [
         icon=":material/home:",
         default=True,
     ),
-    # Plain-language overview of the project and every page, straight after Home
-    # so new users find it first
-    st.Page(
-        "app_pages/plain_english_summary.py",
-        title="Plain English summary",
-        icon=":material/menu_book:",
-    ),
     st.Page(
         "app_pages/descriptive_stats.py",
         title="Descriptive statistics",

@@ -46,18 +46,6 @@ PAGES = [
      "nationally and for each team.", True),
 ]
 
-# Link to the plain-language overview first, directly under the banner, so new
-# users see it before anything else
-# Streamlit draws page links smaller than body text; the keyed container lets
-# this one be shown larger than the paragraphs below it, so it stands out
-st.html("""<style>
-.st-key-summary_link [data-testid="stPageLink"] p { font-size: 20pt; }
-</style>""")
-with st.container(key="summary_link"):
-    st.page_link("app_pages/plain_english_summary.py",
-                 label="**Read a full plain English summary → Here**",
-                 icon=":material/menu_book:")
-
 st.markdown(
     "SAMueL-3 uses national stroke audit data and machine learning to understand "
     "variation in stroke care between hospitals in England and Wales, and how care "
