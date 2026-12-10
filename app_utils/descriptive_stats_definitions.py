@@ -43,36 +43,36 @@ STATS = [
     Stat("mean_age", "Average age", "num1", "Patients",
          "Mean age in years. Age is recorded in 5-year bands, so band "
          "mid-points are used.", headline=True),
-    Stat("pct_age_80_plus", "Aged 80+", "pct", "Patients",
+    Stat("pct_age_80_plus", "% Aged 80+", "pct", "Patients",
          "Percentage aged 80 or over."),
-    Stat("pct_male", "Male", "pct", "Patients", "Percentage male."),
-    Stat("pct_infarction", "Infarction", "pct", "Patients",
+    Stat("pct_male", "% Male", "pct", "Patients", "Percentage male."),
+    Stat("pct_infarction", "% Infarction", "pct", "Patients",
          "Percentage with infarction (ischaemic stroke) rather than haemorrhage."),
     Stat("mean_nihss", "Stroke severity (mean NIHSS)", "num1", "Patients",
          "Mean National Institutes of Health Stroke Scale score on arrival "
          "(0-42; higher is more severe).", headline=True),
     Stat("median_nihss", "Stroke severity (median NIHSS)", "num0", "Patients",
          "Median NIHSS score on arrival."),
-    Stat("pct_af_anticoagulant", "AF anticoagulants", "pct", "Patients",
+    Stat("pct_af_anticoagulant", "% AF anticoagulants", "pct", "Patients",
          "Percentage of all admissions with atrial fibrillation who were taking "
          "an anticoagulant before the stroke."),
     Stat("mean_prestroke_mrs", "Average pre-stroke disability (mRS)", "num2",
          "Patients",
          "Mean modified Rankin Scale before the stroke (0 = no symptoms, "
          "5 = severe disability)."),
-    Stat("pct_prestroke_mrs_0_2", "Pre-stroke mRS 0-2", "pct", "Patients",
+    Stat("pct_prestroke_mrs_0_2", "% Pre-stroke mRS 0-2", "pct", "Patients",
          "Percentage independent before the stroke (mRS 0-2)."),
 
     # Onset and arrival
-    Stat("pct_onset_known", "Onset known", "pct", "Onset and arrival",
+    Stat("pct_onset_known", "% Onset known", "pct", "Onset and arrival",
          "Percentage with a known (precise or best-estimate) time of stroke onset."),
-    Stat("pct_precise_onset_known", "Precise onset known", "pct",
+    Stat("pct_precise_onset_known", "% Precise onset known", "pct",
          "Onset and arrival", "Percentage with a precisely known onset time."),
-    Stat("pct_onset_during_sleep", "Onset during sleep", "pct",
+    Stat("pct_onset_during_sleep", "% Onset during sleep", "pct",
          "Onset and arrival", "Percentage whose stroke began during sleep."),
-    Stat("pct_arrive_by_ambulance", "Arrive by ambulance", "pct",
+    Stat("pct_arrive_by_ambulance", "% Arrive by ambulance", "pct",
          "Onset and arrival", "Percentage arriving by ambulance."),
-    Stat("pct_arrive_within_4hrs", "Arrive within 4 hours of known onset", "pct",
+    Stat("pct_arrive_within_4hrs", "% Arrive within 4 hours of known onset", "pct",
          "Onset and arrival",
          "Percentage of all admissions arriving within 4 hours of known onset. "
          "Patients with unknown onset count as not arriving within 4 hours.",
@@ -98,20 +98,20 @@ STATS = [
     # Scan
     Stat("median_arrival_to_scan", "Arrival-to-scan time (minutes)", "num0", "Scan",
          "Median time from arrival to first brain scan.", headline=True),
-    Stat("pct_scan_within_4hrs", "Scanned within 4 hours of arrival", "pct", "Scan",
+    Stat("pct_scan_within_4hrs", "% Scanned within 4 hours of arrival", "pct", "Scan",
          "Percentage scanned within 4 hours of arrival."),
-    Stat("pct_perfusion_imaging", "Perfusion imaging used", "pct", "Scan",
+    Stat("pct_perfusion_imaging", "% Perfusion imaging used", "pct", "Scan",
          "Percentage who had perfusion imaging."),
 
     # Thrombolysis
-    Stat("pct_thrombolysis", "Thrombolysis (all admissions)", "pct", "Thrombolysis",
+    Stat("pct_thrombolysis", "% Thrombolysis (all admissions)", "pct", "Thrombolysis",
          "Percentage of all admissions given thrombolysis (clot-dissolving drug).",
          headline=True),
-    Stat("pct_thrombolysis_infarction", "Thrombolysis (infarctions)", "pct",
+    Stat("pct_thrombolysis_infarction", "% Thrombolysis (infarctions)", "pct",
          "Thrombolysis",
          "Percentage of admissions with infarction given thrombolysis."),
     Stat("pct_thrombolysis_infarction_4hrs",
-         "Thrombolysis (infarctions arriving within 4 hours)", "pct", "Thrombolysis",
+         "% Thrombolysis (infarctions arriving within 4 hours)", "pct", "Thrombolysis",
          "Percentage of admissions with infarction, arriving within 4 hours of "
          "known onset, given thrombolysis."),
     Stat("median_scan_to_thrombolysis", "Scan-to-thrombolysis time (minutes)", "num0",
@@ -127,24 +127,24 @@ STATS = [
     Stat("median_onset_to_thrombolysis", "Onset-to-thrombolysis time (minutes)",
          "num0", "Thrombolysis",
          "Median time from stroke onset to thrombolysis."),
-    Stat("pct_thrombolysis_haemorrhage", "Haemorrhage after thrombolysis", "pct",
+    Stat("pct_thrombolysis_haemorrhage", "% Haemorrhage after thrombolysis", "pct",
          "Thrombolysis",
          "Percentage of thrombolysed patients with bleeding in the brain caused "
          "by thrombolysis."),
 
     # Thrombectomy
-    Stat("pct_thrombectomy", "Thrombectomy (all admissions)", "pct", "Thrombectomy",
+    Stat("pct_thrombectomy", "% Thrombectomy (all admissions)", "pct", "Thrombectomy",
          "Percentage of all admissions given thrombectomy (mechanical clot "
          "removal), at the admitting hospital or after transfer.", headline=True),
-    Stat("pct_thrombectomy_infarction", "Thrombectomy (infarctions)", "pct",
+    Stat("pct_thrombectomy_infarction", "% Thrombectomy (infarctions)", "pct",
          "Thrombectomy",
          "Percentage of admissions with infarction given thrombectomy."),
-    Stat("pct_thrombectomy_lvo", "Thrombectomy (recorded large vessel occlusion)",
+    Stat("pct_thrombectomy_lvo", "% Thrombectomy (recorded large vessel occlusion)",
          "pct", "Thrombectomy",
          "Percentage of patients with a recorded large vessel occlusion given "
          "thrombectomy. Occlusion status is recorded for only about 1 in 5 "
          "patients, so interpret with care."),
-    Stat("pct_thrombectomy_transferred", "Thrombectomy with inter-hospital transfer",
+    Stat("pct_thrombectomy_transferred", "% Thrombectomy with inter-hospital transfer",
          "pct", "Thrombectomy",
          "Percentage of thrombectomy patients transferred to another hospital for "
          "the procedure.", headline=True),
@@ -166,7 +166,7 @@ STATS = [
          "Median recorded transfer time for patients transferred for thrombectomy."),
 
     # Outcomes
-    Stat("pct_death", "Death", "pct", "Outcomes",
+    Stat("pct_death", "% Death", "pct", "Outcomes",
          "Percentage who died before discharge."),
     Stat("mean_discharge_mrs", "Average discharge disability (mRS)", "num2",
          "Outcomes",
@@ -174,9 +174,9 @@ STATS = [
     Stat("mean_increased_disability", "Increased disability due to stroke (mRS)",
          "num2", "Outcomes",
          "Mean increase in mRS from before the stroke to discharge."),
-    Stat("pct_discharge_mrs_0_2", "Discharge mRS 0-2", "pct", "Outcomes",
+    Stat("pct_discharge_mrs_0_2", "% Discharge mRS 0-2", "pct", "Outcomes",
          "Percentage independent at discharge (mRS 0-2).", headline=True),
-    Stat("pct_discharge_mrs_5_6", "Discharge mRS 5-6", "pct", "Outcomes",
+    Stat("pct_discharge_mrs_5_6", "% Discharge mRS 5-6", "pct", "Outcomes",
          "Percentage with severe disability or death at discharge (mRS 5-6)."),
     Stat("median_length_of_stay", "Length of stay (days)", "num0", "Outcomes",
          "Median length of stay in stroke care."),

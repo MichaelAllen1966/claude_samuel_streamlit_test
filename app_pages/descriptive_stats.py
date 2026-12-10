@@ -321,7 +321,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
     x = alt.X(f"{denom_col}:Q", title=denom_label)
     lines = alt.Chart(limits).mark_line(color="#555555", strokeWidth=1).encode(
         x=alt.X("n:Q", title=denom_label),
-        y=alt.Y("rate:Q", title=f"{LABEL[rate_col]} (%)"),
+        y=alt.Y("rate:Q", title=LABEL[rate_col]),
         detail="line:N",
         strokeDash=alt.StrokeDash(
             "limit:N", scale=alt.Scale(domain=["95% limits", "99.8% limits"],
@@ -344,7 +344,7 @@ def funnel_plot(stats_year, selected, rate_col, adjust=True):
         stroke=alt.condition("datum.selected", alt.value("black"), alt.value(None)),
         tooltip=[alt.Tooltip("group:N", title="Team"),
                  alt.Tooltip(f"{denom_col}:Q", title=denom_label, format=","),
-                 alt.Tooltip(f"{rate_col}:Q", title=f"{LABEL[rate_col]} (%)",
+                 alt.Tooltip(f"{rate_col}:Q", title=LABEL[rate_col],
                              format=".1f"),
                  alt.Tooltip("position:N", title="Position")],
     )
