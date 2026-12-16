@@ -8,6 +8,10 @@ from pathlib import Path
 
 import streamlit as st
 
+# Load scipy etc. once, behind one import lock, before any page runs
+# (avoids _DeadlockError when sessions import scipy concurrently).
+import app_utils.preload  # noqa: F401
+
 # Browser tab title and icon; wide layout gives tables and charts more room
 st.set_page_config(page_title="SAMueL-3", page_icon="🧠", layout="wide")
 
