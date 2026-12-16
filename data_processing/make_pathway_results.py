@@ -22,7 +22,9 @@ Inputs (data/):
     cleaned_data.csv                Patient-level SSNAP data
     stroke_hospitals_2025.csv       Each unit's postcode and thrombectomy
                                     transfer unit (from the samuel-3 repo)
-    inter_hospital_pivoted_time.csv Road travel times between units (minutes)
+    inter_hospital_pivoted_time_google_tues11am.csv
+                                    Google road travel times between units
+                                    (minutes), Tuesday 11am
     stroke_team_id_map.csv          Stroke team name -> anonymised code (the
                                     codes used on the Thrombolysis decisions
                                     page)
@@ -70,7 +72,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 DATA_FILE = DATA_DIR / "cleaned_data.csv"
 HOSPITALS_FILE = DATA_DIR / "stroke_hospitals_2025.csv"
-TRAVEL_TIME_FILE = DATA_DIR / "inter_hospital_pivoted_time.csv"
+TRAVEL_TIME_FILE = DATA_DIR / "inter_hospital_pivoted_time_google_tues11am.csv"
 TEAM_ID_FILE = DATA_DIR / "stroke_team_id_map.csv"
 OUTPUT_DIR = ROOT / "streamlit_data" / "pathway"
 

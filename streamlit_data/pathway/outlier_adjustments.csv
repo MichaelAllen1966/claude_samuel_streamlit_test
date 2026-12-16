@@ -45,12 +45,10 @@ thrombectomy,SHA,otn_mu,"Onset-to-thrombolysis, median",minutes,210.958,207.376,
 thrombectomy,QJK,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.2,0.241,0.241,0.47
 thrombectomy,AGD,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.477,0.47,0.241,0.47
 thrombectomy,YZR,otn_sigma,"Onset-to-thrombolysis, spread (log SD)",log SD,0.24,0.241,0.241,0.47
-thrombectomy,QVM,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,408.0,137.75,-14.25,137.75
-thrombectomy,STK,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,173.0,137.75,-14.25,137.75
-thrombectomy,OJA,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,-20.0,-14.25,-14.25,137.75
-thrombectomy,TBP,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,175.0,137.75,-14.25,137.75
-thrombectomy,EUB,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,-22.0,-14.25,-14.25,137.75
-thrombectomy,JHD,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,194.0,137.75,-14.25,137.75
-thrombectomy,MTU,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,294.5,137.75,-14.25,137.75
-thrombectomy,NXQ,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,146.0,137.75,-14.25,137.75
-thrombectomy,WYX,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,153.0,137.75,-14.25,137.75
+thrombectomy,QVM,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,396.5,130.95,-36.65,130.95
+thrombectomy,STK,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,160.8,130.95,-36.65,130.95
+thrombectomy,TBP,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,160.0,130.95,-36.65,130.95
+thrombectomy,EUB,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,-39.4,-36.65,-36.65,130.95
+thrombectomy,JHD,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,176.3,130.95,-36.65,130.95
+thrombectomy,MTU,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,277.9,130.95,-36.65,130.95
+thrombectomy,WYX,net_delay,Net delay to thrombectomy at IVT-only unit,minutes,134.5,130.95,-36.65,130.95
